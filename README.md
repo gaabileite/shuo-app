@@ -1,19 +1,19 @@
 # shuō (说) — flashcards de mandarim
 
-Aplicativo para memorizar caracteres chineses, seus **pinyins** e **significados em português**.
+Aplicativo para memorizar caracteres chineses, seu **pīnyīn** e **significados em português**.
 O app já vem com ~400 caracteres (vocabulário de nível HSK 1–2, agrupados por tema), mas a revisão usa
 **somente os que você marcou como já estudados em aula**.
 
 ## Como funciona
 
 1. Em **Meus caracteres**, marque o que você já viu em aula (um a um, ou por categoria com "Marcar todos").
-2. Em **Revisar**, um caractere aparece num cartão. Abaixo dele você digita o **pinyin** e o **significado**.
+2. Em **Revisar**, um caractere aparece num cartão. Abaixo dele você digita o **pīnyīn** e o **significado**.
 3. Aperte **Enter**: o cartão vira e mostra a resposta correta, com a correção da sua resposta.
    Aperte **Enter** de novo para o próximo cartão.
 
 Detalhes da correção:
 
-- **Pinyin**: aceita acentos (`nǐ`) ou números (`ni3`); `v`/`u:` valem como `ü`; tom neutro pode ficar sem número.
+- **Pīnyīn**: aceita acentos (`nǐ`) ou números (`ni3`); `v`/`u:` valem como `ü`; tom neutro pode ficar sem número.
   Sílaba certa com tom errado é sinalizada como "quase" e, por padrão, conta como erro (tom importa em mandarim).
   O interruptor **Diferenciar tons** da tela inicial desliga essa exigência: com ele desligado, basta a sílaba
   (`ni`, `ni2` ou `ni3` valem para 你); o aviso de tom errado continua aparecendo. A escolha fica salva no navegador.
@@ -41,7 +41,7 @@ Variáveis de ambiente: `PORT` (padrão `3000`) e `DB_PATH` (padrão `data/shuo.
 data/characters.psv   base de caracteres (hanzi|pinyin|significados|categoria)
 src/server.js         servidor HTTP, rotas da API e arquivos estáticos
 src/service.js        regras: biblioteca, fila de revisão, respostas, estatísticas
-src/checker.js        correção de pinyin e significado
+src/checker.js        correção de pīnyīn e significado
 src/srs.js            agendamento da repetição espaçada
 src/db.js             schema SQLite e carga dos caracteres
 public/               frontend (HTML/CSS/JS puro, sem build)

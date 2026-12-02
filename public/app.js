@@ -45,7 +45,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const stripAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
-// Preferência guardada no navegador: exigir tons na correção do pinyin (padrão: sim).
+// Preferência guardada no navegador: exigir tons na correção do pīnyīn (padrão: sim).
 const settings = {
   strictTones: (() => {
     try { return localStorage.getItem('shuo.strictTones') !== '0'; } catch { return true; }
@@ -206,7 +206,7 @@ async function renderHome() {
   const start = (all) => startSession({ category: categorySelect.value, limit: Number(limitSelect.value), all });
 
   const toneHelp = (on) => (on
-    ? 'Ligado: o pinyin só conta como certo com o tom correto.'
+    ? 'Ligado: o pīnyīn só conta como certo com o tom correto.'
     : 'Desligado: vale a sílaba certa, mesmo com o tom errado ou sem tom.');
   const toneSwitch = Switch('Diferenciar tons', settings.strictTones, (on) => {
     setStrictTones(on);
@@ -222,7 +222,7 @@ async function renderHome() {
         h('h1', { class: 'page-title' }, upToDate ? 'Tudo em dia' : `Revise ${plural(stats.due, 'caractere', 'caracteres')} hoje`),
         h('p', { class: 'lead' }, upToDate
           ? 'Nada vencido agora. Pratique mais um pouco ou marque os caracteres da última aula.'
-          : 'Digite o pinyin e o significado, aperte Enter e o cartão vira.')),
+          : 'Digite o pīnyīn e o significado, aperte Enter e o cartão vira.')),
       ToneArt(),
     ),
     h('section', { class: 'section stats' },
@@ -333,7 +333,7 @@ function runSession(cards) {
       ),
       h('div', { class: 'card-scene' }, h('div', { id: 'card', class: 'review-card' }, front, back)),
       h('form', { class: 'answer-form', onsubmit: (e) => e.preventDefault() },
-        h('div', {}, h('label', { class: 'field-label', for: 'pinyin' }, h('span', {}, 'Pinyin'), h('span', { id: 'pinyin-status' })), pinyin),
+        h('div', {}, h('label', { class: 'field-label', for: 'pinyin' }, h('span', {}, 'Pīnyīn'), h('span', { id: 'pinyin-status' })), pinyin),
         h('div', {}, h('label', { class: 'field-label', for: 'meaning' }, h('span', {}, 'Significado em português'), h('span', { id: 'meaning-status' })), meaning),
         h('p', { class: 'hint', id: 'hint' }, (settings.strictTones ? 'Os tons contam: use acentos (nǐ) ou números (ni3). Aperte ' : 'Os tons não contam nesta sessão; basta a sílaba, sem acento nem número. Aperte '), h('kbd', {}, 'Enter'), ' para virar o cartão.'),
       ),
@@ -487,7 +487,7 @@ async function renderLibrary() {
 
   const meterSlot = h('div', {});
   const search = h('input', {
-    class: 'input', type: 'search', placeholder: 'Buscar por hanzi, pinyin ou significado', 'aria-label': 'Buscar',
+    class: 'input', type: 'search', placeholder: 'Buscar por hanzi, pīnyīn ou significado', 'aria-label': 'Buscar',
     autocomplete: 'off', spellcheck: 'false',
     oninput: (e) => { state.search = e.target.value; renderList(); },
   });
