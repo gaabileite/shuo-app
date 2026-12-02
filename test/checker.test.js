@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gradePinyin, gradeMeaning, gradeAnswer } from '../src/checker.js';
+import { gradePinyin, gradeMeaning, gradeAnswer, gradeHanzi } from '../src/checker.js';
 
 test('pinyin: aceita acento, número e rejeita tom errado', () => {
   assert.equal(gradePinyin('nǐ', 'nǐ'), 'correct');
@@ -59,4 +59,21 @@ test('sem exigir tons: sílaba certa com tom errado ou ausente vale', () => {
   assert.equal(gradeAnswer(ch, { pinyin: 'ni2', meaning: 'você' }, loose).pinyin, 'tone'); // ainda sinalizado
   assert.equal(gradeAnswer(ch, { pinyin: 'ma3', meaning: 'você' }, loose).correct, false);
   assert.equal(gradeAnswer(ch, { pinyin: 'ni2', meaning: 'você' }).correct, false);
+});
+
+test('hanzi: igualdade exata, ignora espaços', () => {
+  assert.equal(gradeHanzi('你', '你'), 'correct');
+  assert.equal(gradeHanzi('你', ' 你 '), 'correct');
+  assert.equal(gradeHanzi('你', '您'), 'wrong');
+  assert.equal(gradeHanzi('你', '你好'), 'wrong');
+  assert.equal(gradeHanzi('你', ''), 'empty');
+});
+
+test('treino parcial: só os campos treinados contam', () => {
+  const ch = { hanzi: '你', pinyin: 'nǐ', meanings: ['você'] };
+  const onlyMeaning = { train: ['meaning'] };
+  assert.equal(gradeAnswer(ch, { meaning: 'você' }, onlyMeaning).correct, true);
+  assert.equal(gradeAnswer(ch, { meaning: 'você' }, onlyMeaning).pinyin, 'skipped');
+  assert.equal(gradeAnswer(ch, { meaning: 'gato' }, onlyMeaning).correct, false);
+  assert.equal(gradeAnswer(ch, { hanzi: '你', meaning: 'gato' }, { train: ['hanzi', 'meaning'] }).correct, false);
 });

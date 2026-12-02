@@ -41,9 +41,9 @@ test('só os caracteres marcados como estudados entram na revisão', async () =>
   assert.equal(r.body.updated, 1);
 
   const queue = (await api('/api/review/queue')).body;
-  assert.deepEqual(queue.cards.map((c) => c.hanzi).sort(), ['你', '我'].sort());
-  // a resposta nunca vai junto com a carta
-  assert.ok(queue.cards.every((c) => !('pinyin' in c) && !('meanings' in c)));
+  assert.deepEqual(queue.cards.map((c) => c.prompt.hanzi).sort(), ['你', '我'].sort());
+  // a resposta nunca vai junto com a carta: no treino padrão a dica é só o hanzi
+  assert.ok(queue.cards.every((c) => Object.keys(c.prompt).join() === 'hanzi'));
 });
 
 test('responder: acerto sobe de caixa e some da fila; erro volta já', async () => {
@@ -63,7 +63,7 @@ test('responder: acerto sobe de caixa e some da fila; erro volta já', async () 
   assert.equal(bad.box, 0);
 
   const queue = (await api('/api/review/queue')).body;
-  assert.deepEqual(queue.cards.map((c) => c.hanzi), ['我']);
+  assert.deepEqual(queue.cards.map((c) => c.prompt.hanzi), ['我']);
   const all = (await api('/api/review/queue?all=1')).body;
   assert.equal(all.cards.length, 2);
 });
@@ -112,4 +112,30 @@ test('serve o frontend', async () => {
   const res = await fetch(base + '/');
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type'), /text\/html/);
+});
+
+test('modos de treino: a fila só entrega o que não é treinado', async () => {
+  const prompts = async (train) => (await api(`/api/review/queue?all=1&limit=1&train=${train}`)).body.cards[0].prompt;
+  assert.deepEqual(Object.keys(await prompts('pinyin,meaning')), ['hanzi']);
+  assert.deepEqual(Object.keys(await prompts('pinyin')).sort(), ['hanzi', 'meanings']);
+  assert.deepEqual(Object.keys(await prompts('meaning')).sort(), ['hanzi', 'pinyin']);
+  assert.deepEqual(Object.keys(await prompts('hanzi')).sort(), ['meanings', 'pinyin']);
+  assert.deepEqual(Object.keys(await prompts('hanzi,meaning')), ['pinyin']);
+  assert.equal((await api('/api/review/queue?train=hanzi,pinyin,meaning')).status, 400);
+  assert.equal((await api('/api/review/queue?train=cor')).status, 400);
+});
+
+test('treinar o caractere: corrige o hanzi digitado', async () => {
+  const wo = (await api('/api/characters?q=我')).body[0];
+  const train = ['hanzi'];
+  const ok = (await api(`/api/review/${wo.id}/answer`, { method: 'POST', body: { hanzi: ' 我 ', train } })).body;
+  assert.equal(ok.hanzi, 'correct');
+  assert.equal(ok.pinyin, 'skipped');
+  assert.equal(ok.correct, true);
+  const bad = (await api(`/api/review/${wo.id}/answer`, { method: 'POST', body: { hanzi: '你', train } })).body;
+  assert.equal(bad.correct, false);
+  const both = (await api(`/api/review/${wo.id}/answer`, { method: 'POST', body: { hanzi: '我', pinyin: 'wo2', train: ['hanzi', 'pinyin'] } })).body;
+  assert.equal(both.pinyin, 'tone');
+  assert.equal(both.correct, false);
+  assert.equal((await api(`/api/review/${wo.id}/answer`, { method: 'POST', body: { train: ['hanzi', 'pinyin', 'meaning'] } })).status, 400);
 });

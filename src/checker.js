@@ -137,16 +137,37 @@ export function gradeMeaning(expectedMeanings, given) {
   return typo ? 'typo' : 'wrong';
 }
 
+/** @returns {'correct'|'wrong'|'empty'} — o caractere precisa ser exatamente o esperado. */
+export function gradeHanzi(expected, given) {
+  const g = String(given ?? '').normalize('NFC').replace(/\s+/g, '');
+  if (!g) return 'empty';
+  return g === expected ? 'correct' : 'wrong';
+}
+
+export const TRAIN_FIELDS = ['hanzi', 'pinyin', 'meaning'];
+
 /**
- * Nota final da carta: ambos precisam estar certos.
+ * Nota final da carta: todos os campos treinados precisam estar certos; os demais ficam 'skipped'.
  * Com strictTones (padrão), erro de tom conta como erro; sem ele, só a sílaba importa.
  */
-export function gradeAnswer(character, { pinyin, meaning }, { strictTones = true } = {}) {
-  const pinyinStatus = gradePinyin(character.pinyin, pinyin);
-  const meaningStatus = gradeMeaning(character.meanings, meaning);
-  return {
-    pinyin: pinyinStatus,
-    meaning: meaningStatus,
-    correct: (pinyinStatus === 'correct' || (!strictTones && pinyinStatus === 'tone')) && (meaningStatus === 'correct' || meaningStatus === 'typo'),
-  };
+export function gradeAnswer(
+  character,
+  { pinyin, meaning, hanzi },
+  { strictTones = true, train = ['pinyin', 'meaning'] } = {},
+) {
+  const result = { hanzi: 'skipped', pinyin: 'skipped', meaning: 'skipped' };
+  const ok = [];
+  if (train.includes('hanzi')) {
+    result.hanzi = gradeHanzi(character.hanzi, hanzi);
+    ok.push(result.hanzi === 'correct');
+  }
+  if (train.includes('pinyin')) {
+    result.pinyin = gradePinyin(character.pinyin, pinyin);
+    ok.push(result.pinyin === 'correct' || (!strictTones && result.pinyin === 'tone'));
+  }
+  if (train.includes('meaning')) {
+    result.meaning = gradeMeaning(character.meanings, meaning);
+    ok.push(result.meaning === 'correct' || result.meaning === 'typo');
+  }
+  return { ...result, correct: ok.length > 0 && ok.every(Boolean) };
 }

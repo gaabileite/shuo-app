@@ -79,6 +79,7 @@ async function handleApi(service, req, res, url) {
       limit,
       category: searchParams.get('category') || undefined,
       all: searchParams.get('all') === '1',
+      train: searchParams.get('train') || undefined,
     }));
   }
   if (method === 'POST' && (m = pathname.match(/^\/api\/review\/(\d+)\/answer$/))) {

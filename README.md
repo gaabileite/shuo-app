@@ -7,9 +7,25 @@ O app já vem com ~400 caracteres (vocabulário de nível HSK 1–2, agrupados p
 ## Como funciona
 
 1. Em **Meus caracteres**, marque o que você já viu em aula (um a um, ou por categoria com "Marcar todos").
-2. Em **Revisar**, um caractere aparece num cartão. Abaixo dele você digita o **pīnyīn** e o **significado**.
+2. Em **Revisar**, escolha **o que treinar** (caractere, pīnyīn e significado) e comece. Por padrão, um caractere aparece num cartão e, abaixo dele, você digita o **pīnyīn** e o **significado**.
 3. Aperte **Enter**: o cartão vira e mostra a resposta correta, com a correção da sua resposta.
    Aperte **Enter** de novo para o próximo cartão.
+
+O que treinar (interruptores na tela inicial): os itens ligados são os que **você responde**; o que ficar
+desligado aparece como dica no cartão. Ligue 1 ou 2 itens, sempre sobrando um para servir de dica:
+
+| Você responde | O cartão mostra |
+|---|---|
+| pīnyīn + significado (padrão) | caractere |
+| pīnyīn | caractere + significado |
+| significado | caractere + pīnyīn |
+| caractere (digite o hanzi) | pīnyīn + significado |
+| caractere + pīnyīn | significado |
+| caractere + significado | pīnyīn |
+
+A dica nunca revela o que você está treinando: o servidor só envia os campos que não são respondidos. O acerto
+exige todos os itens treinados certos, e o progresso da repetição espaçada é único por caractere, qualquer que
+seja o modo. Para o caractere, a correção é exata (ignora só espaços).
 
 Detalhes da correção:
 
@@ -60,8 +76,8 @@ Para adicionar ou corrigir caracteres, edite o arquivo e reinicie (o `npm test` 
 | GET | `/api/categories` | Categorias com total e quantos já estudados |
 | PUT | `/api/characters/:id/learned` | `{ "learned": true }` |
 | POST | `/api/characters/learned` | Em lote: `{ "ids": [..] }`, `{ "category": "..." }` ou `{ "all": true }`, mais `"learned"` |
-| GET | `/api/review/queue?limit=&category=&all=1` | Cartas a revisar (só hanzi, sem resposta) |
-| POST | `/api/review/:id/answer` | `{ "pinyin", "meaning" }` → correção + resposta certa |
+| GET | `/api/review/queue?limit=&category=&all=1&train=` | Cartas a revisar; `train` (ex.: `pinyin,meaning`) lista o que será respondido e o `prompt` de cada carta traz só o resto |
+| POST | `/api/review/:id/answer` | `{ "pinyin", "meaning", "hanzi", "train", "strictTones" }` → correção dos itens treinados + resposta certa |
 | POST | `/api/review/:id/override` | `{ "correct": true\|false }` corrige a nota da última resposta |
 | GET | `/api/stats` | Estudados, a revisar, dominados, acertos de hoje |
 

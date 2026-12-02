@@ -51,6 +51,21 @@ const settings = {
     try { return localStorage.getItem('shuo.strictTones') !== '0'; } catch { return true; }
   })(),
 };
+
+// O que o usuário responde: 1 ou 2 itens; o que sobra aparece como dica no cartão.
+const TRAIN_ITEMS = [['hanzi', 'Caractere'], ['pinyin', 'Pīnyīn'], ['meaning', 'Significado']];
+settings.train = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem('shuo.train'));
+    if (Array.isArray(v) && v.length >= 1 && v.length <= 2 && v.every((f) => TRAIN_ITEMS.some(([id]) => id === f))) return v;
+  } catch { /* usa o padrão */ }
+  return ['pinyin', 'meaning'];
+})();
+function setTrain(list) {
+  settings.train = TRAIN_ITEMS.map(([id]) => id).filter((id) => list.includes(id));
+  try { localStorage.setItem('shuo.train', JSON.stringify(settings.train)); } catch { /* vale só nesta visita */ }
+}
+
 function setStrictTones(value) {
   settings.strictTones = value;
   try { localStorage.setItem('shuo.strictTones', value ? '1' : '0'); } catch { /* sem armazenamento: vale só nesta visita */ }
@@ -74,13 +89,13 @@ function Badge(tone, text, className) {
 }
 
 /** Interruptor acessível (checkbox com role=switch). */
-function Switch(label, checked, onChange, help) {
-  const input = h('input', { type: 'checkbox', role: 'switch', id: 'strict-tones', class: 'switch-input', checked, 'aria-describedby': help && 'strict-tones-help' });
+function Switch(label, checked, onChange, { id, help } = {}) {
+  const input = h('input', { type: 'checkbox', role: 'switch', id, class: 'switch-input', 'aria-describedby': help && `${id}-help` });
   input.checked = checked;
-  input.addEventListener('change', () => onChange(input.checked));
+  input.addEventListener('change', () => onChange(input.checked, input));
   return h('div', { class: 'switch-field' },
-    h('label', { class: 'switch', for: 'strict-tones' }, input, h('span', { class: 'switch-track', 'aria-hidden': 'true' }), h('span', { class: 'switch-label' }, label)),
-    help && h('p', { class: 'switch-help', id: 'strict-tones-help' }, help));
+    h('label', { class: 'switch', for: id }, input, h('span', { class: 'switch-track', 'aria-hidden': 'true' }), h('span', { class: 'switch-label' }, label)),
+    help && h('p', { class: 'switch-help', id: `${id}-help` }, help));
 }
 
 function StatCard(label, value) {
@@ -211,7 +226,25 @@ async function renderHome() {
   const toneSwitch = Switch('Diferenciar tons', settings.strictTones, (on) => {
     setStrictTones(on);
     toneSwitch.querySelector('.switch-help').textContent = toneHelp(on);
-  }, toneHelp(settings.strictTones));
+  }, { id: 'strict-tones', help: toneHelp(settings.strictTones) });
+
+  // O que treinar: os itens ligados são respondidos; o que sobra vira dica no cartão.
+  const labelOf = Object.fromEntries(TRAIN_ITEMS);
+  const trainHelp = h('p', { class: 'train-help', 'aria-live': 'polite' });
+  const refreshTrain = () => {
+    const asked = settings.train.map((id) => labelOf[id]);
+    const shown = TRAIN_ITEMS.map(([id]) => id).filter((id) => !settings.train.includes(id)).map((id) => labelOf[id]);
+    trainHelp.textContent = `No cartão aparece: ${shown.join(' e ')}. Você responde: ${asked.join(' e ')}.`;
+    toneSwitch.hidden = !settings.train.includes('pinyin');
+  };
+  const trainSwitches = TRAIN_ITEMS.map(([id, label]) => Switch(label, settings.train.includes(id), (on, input) => {
+    const next = on ? [...settings.train, id] : settings.train.filter((f) => f !== id);
+    if (next.length < 1) { input.checked = true; return toast('Treine ao menos um item.'); }
+    if (next.length > 2) { input.checked = false; return toast('Deixe um item desligado: ele aparece como dica no cartão.'); }
+    setTrain(next);
+    refreshTrain();
+  }, { id: `train-${id}` }));
+  refreshTrain();
 
   const upToDate = stats.due === 0;
   const pct = stats.total ? (stats.learned / stats.total) * 100 : 0;
@@ -222,7 +255,7 @@ async function renderHome() {
         h('h1', { class: 'page-title' }, upToDate ? 'Tudo em dia' : `Revise ${plural(stats.due, 'caractere', 'caracteres')} hoje`),
         h('p', { class: 'lead' }, upToDate
           ? 'Nada vencido agora. Pratique mais um pouco ou marque os caracteres da última aula.'
-          : 'Digite o pīnyīn e o significado, aperte Enter e o cartão vira.')),
+          : 'Responda, aperte Enter e o cartão vira.')),
       ToneArt(),
     ),
     h('section', { class: 'section stats' },
@@ -230,6 +263,11 @@ async function renderHome() {
       StatCard('Estudados', stats.learned),
       StatCard('Dominados', stats.mastered),
       StatCard('Acertos hoje', stats.reviewedToday ? `${stats.correctToday}/${stats.reviewedToday}` : '–'),
+    ),
+    h('section', { class: 'section sh-card stack' },
+      h('div', {}, h('h2', { class: 'heading' }, 'O que treinar'), trainHelp),
+      h('div', { class: 'train-switches', role: 'group', 'aria-label': 'O que treinar' }, trainSwitches),
+      toneSwitch,
     ),
     h('section', { class: 'section sh-card stack' },
       ProgressMeter(`Caracteres estudados (${stats.learned} de ${stats.total})`, pct),
@@ -242,7 +280,6 @@ async function renderHome() {
         h('div', { class: 'field-row' }, h('label', { for: 'category' }, 'Categoria'), categorySelect),
         h('div', { class: 'field-row' }, h('label', { for: 'limit' }, 'Cartões por sessão'), limitSelect),
       ),
-      toneSwitch,
     ),
   );
 
@@ -254,7 +291,7 @@ async function renderHome() {
 }
 
 async function startSession({ category, limit, all }) {
-  const params = new URLSearchParams({ limit });
+  const params = new URLSearchParams({ limit, train: settings.train.join(',') });
   if (category) params.set('category', category);
   if (all) params.set('all', '1');
   const { cards } = await api(`/review/queue?${params}`).catch((err) => (toast(err.message), { cards: [] }));
@@ -287,69 +324,86 @@ function runSession(cards) {
 
   const nextLabel = () => (session.queue.length > 1 ? 'Próximo' : 'Concluir');
 
+  const FIELDS = {
+    hanzi: { label: 'Caractere', placeholder: 'ex.: 你', lang: 'zh-Hans', enterkeyhint: 'next' },
+    pinyin: { label: 'Pīnyīn', placeholder: 'ex.: nǐ ou ni3', lang: 'zh-Latn-pinyin', enterkeyhint: 'next' },
+    meaning: { label: 'Significado em português', placeholder: 'ex.: você', lang: 'pt-BR', enterkeyhint: 'done' },
+  };
+  const train = [...settings.train];
+  const fields = TRAIN_ITEMS.map(([id]) => id).filter((id) => train.includes(id)); // ordem: caractere, pīnyīn, significado
+
+  /** A dica do cartão: só o que não está sendo treinado. */
+  function promptFace(prompt) {
+    const big = !prompt.hanzi; // sem hanzi, a dica de texto ganha destaque
+    return [
+      prompt.hanzi && h('p', { class: 'hanzi-display', lang: 'zh-Hans' }, prompt.hanzi),
+      prompt.pinyin && h('p', { class: cx('answer-pinyin', big && 'big') }, prompt.pinyin.replace('/', '  ·  '), ToneChip(toneOf(prompt.pinyin))),
+      prompt.meanings && h('p', { class: cx('answer-meaning', big && 'big') }, prompt.meanings.join(' · ')),
+    ];
+  }
+
   function showCard() {
     current = session.queue[0];
     phase = 'answering';
     lastResult = null;
 
-    const pinyin = h('input', {
-      id: 'pinyin', class: 'input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      lang: 'zh-Latn-pinyin', placeholder: 'ex.: nǐ ou ni3', enterkeyhint: 'next',
-    });
-    const meaning = h('input', {
-      id: 'meaning', class: 'input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      lang: 'pt-BR', placeholder: 'ex.: você', enterkeyhint: 'done',
-    });
-    const submit = () => {
-      if (phase === 'answering') reveal(pinyin, meaning);
-    };
-    pinyin.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.isComposing) return;
-      e.preventDefault();
-      // 1º Enter vai para o significado; com ele já preenchido (ou pinyin vazio) vira o cartão
-      if (pinyin.value.trim() && !meaning.value.trim()) meaning.focus();
-      else submit();
-    });
-    meaning.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.isComposing) return;
-      e.preventDefault();
-      submit();
+    const inputs = fields.map((id, i) => {
+      const f = FIELDS[id];
+      const input = h('input', {
+        id, class: cx('input', id === 'hanzi' && 'input--hanzi'), type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        lang: f.lang, placeholder: f.placeholder, enterkeyhint: i === fields.length - 1 ? 'done' : 'next',
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; // 229: Enter de teclado chinês (IME)
+        e.preventDefault();
+        // 1º Enter vai para o próximo campo; com ele já preenchido (ou campo vazio) vira o cartão
+        const following = inputs[i + 1];
+        if (input.value.trim() && following && !following.value.trim()) following.focus();
+        else if (phase === 'answering') reveal(inputs);
+      });
+      return input;
     });
 
     const done = session.finished.size;
     const front = h('div', { id: 'front', class: 'sh-card face front' },
       h('span', { class: 'corner left' },
         current.retry ? Badge('neutral', 'De novo') : current.isNew ? Badge('info', 'Novo') : Badge('neutral', current.category)),
-      h('p', { class: 'hanzi-display', lang: 'zh-Hans' }, current.hanzi),
+      promptFace(current.prompt),
     );
     const back = h('div', { id: 'back', class: 'sh-card face back', 'aria-hidden': 'true' });
 
-    const meterLabel = 'Progresso da sessão';
+    const hint = [
+      train.includes('pinyin') && (settings.strictTones ? 'Os tons contam: use acentos (nǐ) ou números (ni3). ' : 'Os tons não contam nesta sessão; basta a sílaba, sem acento nem número. '),
+      train.includes('hanzi') && 'Digite o caractere com o teclado chinês. ',
+      'Aperte ',
+    ];
     app.replaceChildren(
       h('div', { class: 'session-head' },
         Button({ variant: 'secondary', size: 'sm', onclick: goHome }, 'Sair'),
-        ProgressMeter(meterLabel, (done / session.total) * 100),
+        ProgressMeter('Progresso da sessão', (done / session.total) * 100),
         h('span', { class: 'session-count' }, `${done} de ${session.total}`),
       ),
       h('div', { class: 'card-scene' }, h('div', { id: 'card', class: 'review-card' }, front, back)),
       h('form', { class: 'answer-form', onsubmit: (e) => e.preventDefault() },
-        h('div', {}, h('label', { class: 'field-label', for: 'pinyin' }, h('span', {}, 'Pīnyīn'), h('span', { id: 'pinyin-status' })), pinyin),
-        h('div', {}, h('label', { class: 'field-label', for: 'meaning' }, h('span', {}, 'Significado em português'), h('span', { id: 'meaning-status' })), meaning),
-        h('p', { class: 'hint', id: 'hint' }, (settings.strictTones ? 'Os tons contam: use acentos (nǐ) ou números (ni3). Aperte ' : 'Os tons não contam nesta sessão; basta a sílaba, sem acento nem número. Aperte '), h('kbd', {}, 'Enter'), ' para virar o cartão.'),
+        fields.map((id, i) => h('div', {},
+          h('label', { class: 'field-label', for: id }, h('span', {}, FIELDS[id].label), h('span', { id: `${id}-status` })),
+          inputs[i])),
+        h('p', { class: 'hint', id: 'hint' }, ...hint, h('kbd', {}, 'Enter'), ' para virar o cartão.'),
       ),
       h('p', { class: 'feedback', id: 'feedback', 'aria-live': 'polite' }),
       h('div', { class: 'after', id: 'after' }),
     );
-    pinyin.focus();
+    inputs[0].focus();
   }
 
-  async function reveal(pinyin, meaning) {
+  async function reveal(inputs) {
     phase = 'checking';
+    const values = Object.fromEntries(fields.map((id, i) => [id, inputs[i].value]));
     let result;
     try {
       result = await api(`/review/${current.id}/answer`, {
         method: 'POST',
-        body: { pinyin: pinyin.value, meaning: meaning.value, strictTones: settings.strictTones },
+        body: { ...values, strictTones: settings.strictTones, train },
       });
     } catch (err) {
       phase = 'answering';
@@ -381,8 +435,7 @@ function runSession(cards) {
       const label = { correct: 'Certo', tone: 'Tom errado', typo: 'Grafia', wrong: 'Errado', empty: 'Em branco' }[status];
       statusEl.replaceChildren(Badge({ ok: 'success', warn: 'warning', bad: 'danger' }[kind], label));
     };
-    mark(pinyin, document.getElementById('pinyin-status'), result.pinyin);
-    mark(meaning, document.getElementById('meaning-status'), result.meaning);
+    fields.forEach((id, i) => mark(inputs[i], document.getElementById(`${id}-status`), result[id]));
 
     const feedback = document.getElementById('feedback');
     const say = (kind, text) => {
@@ -393,10 +446,9 @@ function runSession(cards) {
       say('warn', result.correct
         ? 'Certo, sem contar o tom. Confira o tom certo no cartão.'
         : 'Quase: a sílaba está certa, mas o tom não.');
-    }
-    else if (result.correct && result.meaning === 'typo') say('warn', 'Certo. Só confira a grafia.');
+    } else if (result.correct && result.meaning === 'typo') say('warn', 'Certo. Só confira a grafia.');
     else if (result.correct) say('ok', 'Resposta certa.');
-    else say('bad', result.pinyin === 'empty' && result.meaning === 'empty' ? 'Sem resposta. Agora você viu o cartão: repita na próxima.' : 'Compare com a resposta no cartão.');
+    else say('bad', fields.every((id) => result[id] === 'empty') ? 'Sem resposta. Agora você viu o cartão: repita na próxima.' : 'Compare com a resposta no cartão.');
     document.getElementById('hint').hidden = true;
 
     const overrideBtn = Button({ variant: 'secondary', size: 'sm', onclick: () => override(overrideBtn) },

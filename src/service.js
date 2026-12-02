@@ -1,5 +1,5 @@
 import { toCharacter } from './db.js';
-import { gradeAnswer } from './checker.js';
+import { gradeAnswer, TRAIN_FIELDS } from './checker.js';
 import { nextSchedule } from './srs.js';
 
 export class HttpError extends Error {
@@ -7,6 +7,15 @@ export class HttpError extends Error {
     super(message);
     this.status = status;
   }
+}
+
+/** "pinyin,meaning" ou array -> lista validada. Precisa treinar 1 ou 2 campos (o resto vira dica). */
+export function parseTrain(train) {
+  if (train == null || train === '') return ['pinyin', 'meaning'];
+  const list = [...new Set(Array.isArray(train) ? train : String(train).split(','))];
+  if (!list.every((f) => TRAIN_FIELDS.includes(f))) throw new HttpError(400, 'Campo de treino inválido');
+  if (list.length < 1 || list.length > 2) throw new HttpError(400, 'Treine 1 ou 2 itens e deixe o outro como dica');
+  return list;
 }
 
 export function createService(db) {
@@ -124,9 +133,10 @@ export function createService(db) {
   }
 
   /** Cartas para revisar: só as já estudadas. A resposta nunca é enviada junto. */
-  function reviewQueue({ limit = 20, category, all = false } = {}, now = new Date()) {
+  function reviewQueue({ limit = 20, category, all = false, train } = {}, now = new Date()) {
+    const trained = parseTrain(train);
     const params = [];
-    let sql = `SELECT c.id, c.hanzi, c.category, p.box, p.due_at, p.reviews
+    let sql = `SELECT c.id, c.hanzi, c.pinyin, c.meanings, c.category, p.box, p.due_at, p.reviews
                FROM characters c JOIN progress p ON p.character_id = c.id WHERE p.learned = 1`;
     if (category) {
       sql += ' AND c.category = ?';
@@ -139,22 +149,31 @@ export function createService(db) {
     const byBox = new Map();
     for (const r of pool) byBox.set(r.box, [...(byBox.get(r.box) ?? []), r]);
     const ordered = [...byBox.keys()].sort((a, b) => a - b).flatMap((b) => shuffle(byBox.get(b)));
+    // "prompt" traz só o que NÃO está sendo treinado (a dica); o treinado nunca sai daqui.
+    const promptOf = (r) => {
+      const prompt = {};
+      if (!trained.includes('hanzi')) prompt.hanzi = r.hanzi;
+      if (!trained.includes('pinyin')) prompt.pinyin = r.pinyin;
+      if (!trained.includes('meaning')) prompt.meanings = r.meanings.split(';').map((m) => m.trim());
+      return prompt;
+    };
     const cards = ordered.slice(0, limit).map((r) => ({
       id: r.id,
-      hanzi: r.hanzi,
       category: r.category,
       isNew: r.reviews === 0,
+      prompt: promptOf(r),
     }));
     return { cards, due: due.length, learned: rows.length };
   }
 
-  function answer(id, { pinyin = '', meaning = '', strictTones = true } = {}, now = new Date()) {
+  function answer(id, { pinyin = '', meaning = '', hanzi = '', strictTones = true, train } = {}, now = new Date()) {
+    const trained = parseTrain(train);
     const row = requireChar(id);
     const character = toCharacter(row);
     const grade = gradeAnswer(
       character,
-      { pinyin: String(pinyin), meaning: String(meaning) },
-      { strictTones: strictTones !== false },
+      { pinyin: String(pinyin), meaning: String(meaning), hanzi: String(hanzi) },
+      { strictTones: strictTones !== false, train: trained },
     );
     return transaction(() => {
       const prog = q.progress.get(id);

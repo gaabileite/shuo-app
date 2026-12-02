@@ -73,6 +73,10 @@ select { width: auto; }
 .switch-input:focus-visible + .switch-track { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .switch-help { font: var(--text-body-sm); color: var(--ink-muted); margin-left: calc(48px + var(--space-3)); }
 
+/* ---------- o que treinar ---------- */
+.train-switches { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); }
+.train-help { font: var(--text-body-sm); color: var(--ink-muted); margin-top: var(--space-1); }
+
 /* ---------- início ---------- */
 .hero { display: grid; grid-template-columns: 1fr auto; gap: var(--space-5); align-items: center; }
 .hero svg { width: 220px; height: auto; }
@@ -110,6 +114,9 @@ select { width: auto; }
 .face .hanzi-lg { font: var(--text-hanzi-lg); color: var(--ink); }
 .answer-pinyin { display: flex; align-items: center; justify-content: center; gap: var(--space-3); flex-wrap: wrap; font: 400 28px/36px var(--font-pinyin); color: var(--ink); }
 .answer-meaning { font: var(--text-title); color: var(--ink); max-width: 32ch; }
+.answer-pinyin.big { font-size: 44px; line-height: 52px; }
+.answer-meaning.big { font: var(--text-heading); font-size: 32px; line-height: 38px; }
+.input--hanzi { font: 500 24px/32px var(--font-hanzi); }
 
 .answer-form { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
 .hint { font: var(--text-body-sm); color: var(--ink-muted); text-align: center; }
