@@ -1,4 +1,4 @@
-# Shuō (说) — flashcards de mandarim
+# shuō (说) — flashcards de mandarim
 
 Aplicativo para memorizar caracteres chineses, seus **pinyins** e **significados em português**.
 O app já vem com ~400 caracteres (vocabulário de nível HSK 1–2, agrupados por tema), mas a revisão usa
@@ -42,7 +42,8 @@ src/service.js        regras: biblioteca, fila de revisão, respostas, estatíst
 src/checker.js        correção de pinyin e significado
 src/srs.js            agendamento da repetição espaçada
 src/db.js             schema SQLite e carga dos caracteres
-public/               frontend (HTML/CSS/JS puro)
+public/               frontend (HTML/CSS/JS puro, sem build)
+public/ds/            design system shuō (tokens.css, components.css) — não edite à mão
 test/                 testes (node:test)
 ```
 
@@ -61,5 +62,13 @@ Para adicionar ou corrigir caracteres, edite o arquivo e reinicie (o `npm test` 
 | POST | `/api/review/:id/answer` | `{ "pinyin", "meaning" }` → correção + resposta certa |
 | POST | `/api/review/:id/override` | `{ "correct": true\|false }` corrige a nota da última resposta |
 | GET | `/api/stats` | Estudados, a revisar, dominados, acertos de hoje |
+
+## Design
+
+O frontend segue o design system shuō: tokens de cor, tipografia, espaço e raio em `public/ds/tokens.css`,
+componentes `sh-*` em `public/ds/components.css` (reimplementados em JS puro em `public/app.js`) e as regras de
+conteúdo em `public/ds/README.md`. O tema claro/escuro segue o sistema. As fontes vêm do Google Fonts (com
+fallback para as fontes do sistema se estiver offline). A troca entre frente e verso do cartão é instantânea, sem
+animação, porque o design system não usa movimento decorativo.
 
 O app é de usuário único (sem login): o progresso fica no banco local.

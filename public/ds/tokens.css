@@ -1,0 +1,189 @@
+/* shuō — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #efeaf3; /* Fundo da página, atrás dos cartões. Tom claro derivado do lilás da referência (não é um valor original). */
+  --surface: #fdfdfe; /* Cartões, painéis, tabelas e menus sobre `canvas`. */
+  --surface-sunken: #f3f4ee; /* Campos de entrada, cabeçalhos de tabela, trilhas de progresso e fundo do controle segmentado, dentro de `surface`. */
+  --ink: #090a0b; /* Texto principal e números de destaque sobre `canvas`, `surface` e `surface-sunken`. */
+  --ink-muted: #50594f; /* Texto secundário, rótulos, pinyin e legendas sobre `canvas`, `surface` e `surface-sunken`. */
+  --line: #cabcd6; /* Divisórias e contornos decorativos de cartões. Não use em bordas de controles interativos: use `line-strong`. */
+  --line-strong: #50594f; /* Borda de botões secundários, campos e controles (mínimo 3:1 em `surface` e `canvas`, nos dois temas). */
+  --primary: #090a0b; /* Preenchimento do botão principal, aba selecionada e anel de foco. */
+  --on-primary: #fdfdfe; /* Texto e ícones sobre `primary`. */
+  --lilac: #cabcd6; /* Cor de marca principal: destaques, botão suave, tom 1, faixas de cartões. Texto sobre ela: `on-accent`. */
+  --sage: #bdc3aa; /* Cor de marca de apoio: fundos de gráficos, tom 2, estado neutro positivo. Texto sobre ela: `on-accent`. */
+  --moss: #50594f; /* Verde-musgo profundo: faixas de ênfase e blocos escuros em ambos os temas. Texto sobre ele: `on-moss`. */
+  --gold: #d0b244; /* Alerta e sequência de estudos (streak); tom 3 e início da barra de progresso. Texto sobre ela: `on-accent`. */
+  --leaf: #6fd56c; /* Sucesso e meta atingida; fim da barra de progresso. Texto sobre ela: `on-accent`. */
+  --ember: #ea6141; /* Erro e atenção máxima (palavra esquecida, prazo vencido); tom 4. Texto sobre ela: `on-accent`. */
+  --on-accent: #090a0b; /* Texto e ícones sobre `lilac`, `sage`, `gold`, `leaf` e `ember`, nos dois temas (todos acima de 5,9:1). */
+  --on-moss: #fdfdfe; /* Texto e ícones sobre `moss`, nos dois temas (7,2:1). */
+  --success-text: #1c6a29; /* Texto de sucesso sobre `surface` e `canvas`. Sempre acompanhado de palavra ou ícone. */
+  --warning-text: #7a6410; /* Texto de alerta sobre `surface` e `canvas`. Sempre acompanhado de palavra ou ícone. */
+  --danger-text: #b0371a; /* Texto de erro sobre `surface`, `canvas` e `surface-sunken`. Sempre acompanhado de palavra ou ícone. */
+  --focus-ring: var(--primary); /* Anel de foco de 2px, sólido, em qualquer superfície (mínimo 3:1 em ambos os temas). */
+  --tone-1: var(--lilac); /* Fundo do chip do 1º tom (ā, plano). Texto: `on-accent`. */
+  --tone-2: var(--sage); /* Fundo do chip do 2º tom (á, ascendente). Texto: `on-accent`. */
+  --tone-3: var(--gold); /* Fundo do chip do 3º tom (ǎ, descendente-ascendente). Texto: `on-accent`. */
+  --tone-4: var(--ember); /* Fundo do chip do 4º tom (à, descendente). Texto: `on-accent`. */
+  --shadow-card: 0 1px 2px rgba(9,10,11,0.06), 0 8px 24px rgba(9,10,11,0.06); /* Elevação suave de cartões sobre `canvas` no tema claro; no escuro, a separação vem de `line`. */
+}
+[data-theme="dark"] {
+  --canvas: #0e0f10;
+  --surface: #17191a;
+  --surface-sunken: #101213;
+  --ink: #fdfdfe;
+  --ink-muted: #bdc3aa;
+  --line: #3a3d3b;
+  --line-strong: #8b9187;
+  --primary: #fdfdfe;
+  --on-primary: #090a0b;
+  --success-text: #6fd56c;
+  --warning-text: #d0b244;
+  --danger-text: #f08a6f;
+  --focus-ring: var(--primary);
+  --tone-1: var(--lilac);
+  --tone-2: var(--sage);
+  --tone-3: var(--gold);
+  --tone-4: var(--ember);
+  --shadow-card: none;
+}
+:root {
+  --space-1: 4px; /* Espaço entre ícone e rótulo. */
+  --space-2: 8px; /* Espaço interno de chips e entre itens pequenos. */
+  --space-3: 12px; /* Padding vertical de botões e campos. */
+  --space-4: 16px; /* Espaço entre elementos de um cartão. */
+  --space-5: 24px; /* Padding de cartões e espaço entre cartões. */
+  --space-6: 32px; /* Espaço entre seções do painel. */
+  --space-7: 48px; /* Margens de página. */
+  --space-8: 64px; /* Respiro entre blocos grandes. */
+  --radius-sm: 8px; /* Campos de entrada e itens de menu. */
+  --radius-md: 12px; /* Miniaturas e chips quadrados. */
+  --radius-lg: 20px; /* Cartões de métrica e de vocabulário. */
+  --radius-xl: 28px; /* Painéis grandes e blocos da capa. */
+  --radius-pill: 999px; /* Botões, abas, badges e barras de progresso. */
+  --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-pinyin: "Noto Sans", "DM Sans", system-ui, sans-serif;
+  --font-hanzi: "Noto Serif SC", "Songti SC", serif;
+  --font-hanzi-sans: "Noto Sans SC", "PingFang SC", sans-serif;
+  --text-display-xl: 700 56px/58px var(--font-display); /* Nome do produto e títulos de abertura. */
+  --text-display-lg: 700 40px/44px var(--font-display); /* Título de página e saudação do painel. */
+  --text-heading: 600 24px/30px var(--font-display); /* Título de seção e de cartão grande. */
+  --text-title: 600 18px/24px var(--font-sans); /* Título de cartão e item de lista. */
+  --text-body: 400 15px/22px var(--font-sans); /* Texto corrido e instruções de exercício. */
+  --text-body-sm: 400 13px/18px var(--font-sans); /* Texto de apoio e células de tabela. */
+  --text-caption: 500 12px/16px var(--font-sans); /* Legendas e datas. */
+  --text-label: 600 12px/16px var(--font-sans); /* Rótulos de campo e de métrica, em caixa alta. */
+  --text-hanzi-display: 500 96px/104px var(--font-hanzi); /* Caractere em tela cheia de revisão ou traçado. */
+  --text-hanzi-lg: 500 48px/56px var(--font-hanzi); /* Caractere do cartão de vocabulário. */
+  --text-hanzi: 500 28px/36px var(--font-hanzi); /* Caractere em listas e frases. */
+  --text-hanzi-ui: 400 16px/24px var(--font-hanzi-sans); /* Hanzi pequeno em tabelas e botões (sem serifa, mais legível). */
+  --text-pinyin: 400 16px/24px var(--font-pinyin); /* Pinyin com marcas de tom, sempre abaixo ou ao lado do hanzi. */
+  --text-numeral-lg: 700 40px/44px var(--font-display); /* Número principal de um cartão de métrica. */
+  --text-numeral: 700 24px/28px var(--font-display); /* Número secundário em listas e tabelas. */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 58px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.display-lg {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.heading {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.hanzi-display {
+  font-family: var(--font-hanzi);
+  font-size: 96px;
+  line-height: 104px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.hanzi-lg {
+  font-family: var(--font-hanzi);
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.hanzi {
+  font-family: var(--font-hanzi);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.hanzi-ui {
+  font-family: var(--font-hanzi-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.pinyin {
+  font-family: var(--font-pinyin);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.numeral-lg {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.numeral {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}

@@ -1,4 +1,5 @@
-// Shuō — flashcards de mandarim. Sem dependências, sem build.
+// shuō — flashcards de mandarim. Sem dependências, sem build.
+// Os componentes abaixo reproduzem em JS puro os do design system (ds/components.css, classes sh-*).
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
@@ -42,11 +43,90 @@ function toast(message) {
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const stripAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const cx = (...parts) => parts.filter(Boolean).join(' ');
+
+// ------------------------------------------------------- componentes do design system
+
+/** Button: variant = primary | secondary | soft; href gera um link com a mesma aparência. */
+function Button({ variant = 'primary', size, href, onclick, className, disabled } = {}, ...children) {
+  const cls = cx('sh-btn', `sh-btn--${variant}`, size === 'sm' && 'sh-btn--sm', className);
+  return href
+    ? h('a', { class: cls, href, onclick }, ...children)
+    : h('button', { class: cls, type: 'button', onclick, disabled }, ...children);
+}
+
+const BADGE_GLYPH = { success: '✓', warning: '!', danger: '×', info: 'i', neutral: '·' };
+/** Badge: sempre ícone + palavra, nunca só cor. */
+function Badge(tone, text, className) {
+  return h('span', { class: cx('sh-badge', `sh-badge--${tone}`, className) },
+    h('span', { 'aria-hidden': 'true' }, BADGE_GLYPH[tone]), text);
+}
+
+function StatCard(label, value) {
+  return h('div', { class: 'sh-card sh-stat' },
+    h('span', { class: 'sh-stat__label' }, label),
+    h('span', { class: 'sh-stat__value' }, value));
+}
+
+function ProgressMeter(label, value, className) {
+  const v = Math.max(0, Math.min(100, Math.round(value)));
+  return h('div', { class: cx('sh-meter', className) },
+    h('div', { class: 'sh-meter__head' }, h('span', {}, label), h('span', { class: 'meter-pct' }, `${v}%`)),
+    h('div', { class: 'sh-meter__track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': v, 'aria-label': label },
+      h('div', { class: 'sh-meter__fill', style: `width:${v}%` })));
+}
+
+function Tabs(items, value, onChange) {
+  const el = h('div', { class: 'sh-tabs', role: 'tablist' });
+  for (const [id, label] of items) {
+    const tab = h('button', {
+      class: 'sh-tab', type: 'button', role: 'tab', 'aria-selected': String(id === value),
+      onclick: () => {
+        for (const t of el.children) t.setAttribute('aria-selected', String(t === tab));
+        onChange(id);
+      },
+    }, label);
+    el.append(tab);
+  }
+  return el;
+}
+
+const TONE_MARK = { 1: 'ˉ', 2: 'ˊ', 3: 'ˇ', 4: 'ˋ', 5: '·' };
+const TONE_CHARS = {
+  1: 'āēīōūǖ', 2: 'áéíóúǘ', 3: 'ǎěǐǒǔǚ', 4: 'àèìòùǜ',
+};
+/** Tom da primeira sílaba do pinyin (5 = neutro). */
+function toneOf(pinyin) {
+  for (const ch of pinyin.split('/')[0]) {
+    for (const [tone, chars] of Object.entries(TONE_CHARS)) if (chars.includes(ch)) return Number(tone);
+  }
+  return 5;
+}
+function ToneChip(tone) {
+  return h('span', { class: `sh-tone sh-tone--${tone}` },
+    h('span', { 'aria-hidden': 'true' }, TONE_MARK[tone]), tone === 5 ? 'neutro' : `tom ${tone}`);
+}
+
+// Ilustração decorativa: os cinco tons (motivo da capa do design system).
+function ToneArt() {
+  const wrap = h('div', { 'aria-hidden': 'true' });
+  wrap.innerHTML = `<svg viewBox="480 8 480 272" width="220" fill="none">
+    <rect x="496" y="24" width="176" height="240" rx="28" style="fill:var(--lilac)"/>
+    <rect x="688" y="24" width="144" height="112" rx="28" style="fill:var(--moss)"/>
+    <circle cx="896" cy="72" r="48" style="fill:var(--gold)"/>
+    <rect x="688" y="152" width="144" height="112" rx="28" style="fill:var(--sage)"/>
+    <rect x="848" y="152" width="96" height="112" rx="28" style="fill:var(--ember)"/>
+    <g style="stroke:var(--canvas)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M532 144 H636"/><path d="M720 108 L800 52"/><path d="M720 196 L752 232 L800 184"/><path d="M876 48 L916 96"/>
+    </g>
+    <circle cx="896" cy="208" r="8" style="fill:var(--canvas)"/></svg>`;
+  return wrap;
+}
 
 // Enter só "vale" para atalhos globais quando o foco não está num controle que usa Enter.
 const isIdleFocus = () => {
   const el = document.activeElement;
-  return !el || el === document.body || el.matches('.tabs a, .brand');
+  return !el || el === document.body || el.matches('.nav a, .wordmark');
 };
 
 // ---------------------------------------------------------------------- roteador
@@ -57,13 +137,15 @@ function route() {
   cleanup?.();
   cleanup = null;
   const view = location.hash.startsWith('#/caracteres') ? 'caracteres' : 'revisar';
-  for (const tab of document.querySelectorAll('.tabs a')) {
-    if (tab.id === `tab-${view}`) tab.setAttribute('aria-current', 'page');
-    else tab.removeAttribute('aria-current');
+  for (const link of document.querySelectorAll('.nav a')) {
+    if (link.id === `tab-${view}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
   app.replaceChildren();
   (view === 'caracteres' ? renderLibrary : renderHome)().catch((err) => {
-    app.replaceChildren(h('div', { class: 'panel center' }, h('h1', {}, 'Algo deu errado'), h('p', { class: 'lead' }, err.message)));
+    app.replaceChildren(h('div', { class: 'sh-card empty-panel stack' },
+      h('h1', { class: 'page-title' }, 'Algo deu errado'), h('p', { class: 'lead' }, err.message),
+      h('div', {}, Button({ onclick: route }, 'Tentar de novo'))));
   });
 }
 window.addEventListener('hashchange', route);
@@ -80,50 +162,57 @@ async function renderHome() {
 
   if (stats.learned === 0) {
     app.replaceChildren(
-      h('section', { class: 'panel center' },
-        h('h1', {}, 'Vamos começar?'),
-        h('p', { class: 'lead' }, 'A revisão usa só o que você já viu em aula. Marque os caracteres que você já estudou e eles aparecerão aqui como flashcards.'),
-        h('a', { class: 'btn primary', href: '#/caracteres' }, 'Escolher meus caracteres'),
+      h('section', { class: 'sh-card empty-panel hero' },
+        h('div', { class: 'stack' },
+          h('h1', { class: 'page-title' }, 'Escolha o que você já estudou'),
+          h('p', { class: 'lead', style: 'margin:0' }, 'A revisão usa só os caracteres que você viu em aula. Marque-os e eles viram flashcards aqui.'),
+          h('div', {}, Button({ href: '#/caracteres' }, 'Escolher caracteres')),
+        ),
+        ToneArt(),
       ),
     );
     return;
   }
 
   const startable = categories.filter((c) => c.learned > 0);
-  const categorySelect = h('select', { id: 'category', 'aria-label': 'Categoria' },
-    h('option', { value: '' }, 'Todas as categorias'),
+  const categorySelect = h('select', { id: 'category' },
+    h('option', { value: '' }, 'Todas'),
     startable.map((c) => h('option', { value: c.name }, `${c.name} (${c.learned})`)),
   );
-  const limitSelect = h('select', { id: 'limit', 'aria-label': 'Cartas por sessão' },
-    [10, 20, 50, 200].map((n) => h('option', { value: n, selected: n === 20 }, n === 200 ? 'Todas' : n)),
+  const limitSelect = h('select', { id: 'limit' },
+    [10, 20, 50, 200].map((n) => h('option', { value: n, selected: n === 20 }, n === 200 ? 'Todos' : n)),
   );
-
-  const start = (all) => {
-    startSession({ category: categorySelect.value, limit: Number(limitSelect.value), all });
-  };
+  const start = (all) => startSession({ category: categorySelect.value, limit: Number(limitSelect.value), all });
 
   const upToDate = stats.due === 0;
-  const primary = h('button', { class: 'btn primary', type: 'button', onclick: () => start(upToDate) },
-    upToDate ? 'Revisar mesmo assim ' : `Começar revisão (${stats.due}) `, h('kbd', {}, 'Enter'));
+  const pct = stats.total ? (stats.learned / stats.total) * 100 : 0;
 
   app.replaceChildren(
-    h('section', { class: 'panel center' },
-      h('h1', {}, upToDate ? 'Tudo em dia! 🎉' : `${plural(stats.due, 'caractere', 'caracteres')} para revisar`),
-      h('p', { class: 'lead' }, upToDate
-        ? 'Nada vencido agora. Você pode praticar mais mesmo assim, ou marcar novos caracteres que viu em aula.'
-        : 'Digite o pinyin e o significado, aperte Enter e o cartão vira.'),
-      h('div', { class: 'stats' },
-        stat(stats.learned, 'estudados'),
-        stat(stats.due, 'para revisar'),
-        stat(stats.mastered, 'dominados'),
-        stat(stats.reviewedToday ? `${stats.correctToday}/${stats.reviewedToday}` : '–', 'acertos hoje'),
+    h('section', { class: 'hero' },
+      h('div', {},
+        h('h1', { class: 'page-title' }, upToDate ? 'Tudo em dia' : `Revise ${plural(stats.due, 'caractere', 'caracteres')} hoje`),
+        h('p', { class: 'lead' }, upToDate
+          ? 'Nada vencido agora. Pratique mais um pouco ou marque os caracteres da última aula.'
+          : 'Digite o pinyin e o significado, aperte Enter e o cartão vira.')),
+      ToneArt(),
+    ),
+    h('section', { class: 'section stats' },
+      StatCard('Para revisar', stats.due),
+      StatCard('Estudados', stats.learned),
+      StatCard('Dominados', stats.mastered),
+      StatCard('Acertos hoje', stats.reviewedToday ? `${stats.correctToday}/${stats.reviewedToday}` : '–'),
+    ),
+    h('section', { class: 'section sh-card stack' },
+      ProgressMeter(`Caracteres estudados (${stats.learned} de ${stats.total})`, pct),
+      h('div', { class: 'actions-row' },
+        Button({ onclick: () => start(upToDate) }, upToDate ? 'Praticar mesmo assim' : 'Praticar agora', h('kbd', {}, 'Enter')),
+        Button({ variant: 'secondary', href: '#/caracteres' }, 'Meus caracteres'),
+        !upToDate && Button({ variant: 'quiet', onclick: () => start(true) }, 'Praticar todos, não só os vencidos'),
       ),
-      h('div', { class: 'row' }, primary,
-        h('a', { class: 'btn', href: '#/caracteres' }, 'Meus caracteres')),
-      h('div', { class: 'field' }, h('label', { for: 'category' }, 'Categoria'), categorySelect,
-        h('label', { for: 'limit' }, 'Cartas'), limitSelect),
-      !upToDate && h('div', { class: 'row', style: 'margin-top:8px' },
-        h('button', { class: 'btn link', type: 'button', onclick: () => start(true) }, 'Praticar tudo, não só o que venceu')),
+      h('div', { class: 'options' },
+        h('div', { class: 'field-row' }, h('label', { for: 'category' }, 'Categoria'), categorySelect),
+        h('div', { class: 'field-row' }, h('label', { for: 'limit' }, 'Cartões por sessão'), limitSelect),
+      ),
     ),
   );
 
@@ -133,8 +222,6 @@ async function renderHome() {
   document.addEventListener('keydown', onKey);
   cleanup = () => document.removeEventListener('keydown', onKey);
 }
-
-const stat = (value, label) => h('div', { class: 'stat' }, h('b', {}, value), h('span', {}, label));
 
 async function startSession({ category, limit, all }) {
   const params = new URLSearchParams({ limit });
@@ -153,7 +240,7 @@ function runSession(cards) {
     finished: new Set(), // ids que já saíram da fila
     firstTry: new Map(), // id -> acertou de primeira?
   };
-  let phase = 'answering'; // answering | checking | revealed
+  let phase = 'answering'; // answering | checking | revealed | done
   let revealedAt = 0;
   let current = null;
   let lastResult = null;
@@ -168,17 +255,19 @@ function runSession(cards) {
   document.addEventListener('keydown', onKey);
   cleanup = () => document.removeEventListener('keydown', onKey);
 
+  const nextLabel = () => (session.queue.length > 1 ? 'Próximo' : 'Concluir');
+
   function showCard() {
     current = session.queue[0];
     phase = 'answering';
     lastResult = null;
 
     const pinyin = h('input', {
-      id: 'pinyin', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      lang: 'zh-Latn-pinyin', placeholder: 'ex.: nǐ  ou  ni3', enterkeyhint: 'next',
+      id: 'pinyin', class: 'input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      lang: 'zh-Latn-pinyin', placeholder: 'ex.: nǐ ou ni3', enterkeyhint: 'next',
     });
     const meaning = h('input', {
-      id: 'meaning', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      id: 'meaning', class: 'input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       lang: 'pt-BR', placeholder: 'ex.: você', enterkeyhint: 'done',
     });
     const submit = () => {
@@ -198,24 +287,25 @@ function runSession(cards) {
     });
 
     const done = session.finished.size;
-    const front = h('div', { class: 'face front', id: 'front' },
-      h('span', { class: current.isNew ? 'badge new' : 'badge' }, current.retry ? 'de novo' : current.isNew ? 'novo' : current.category),
-      h('p', { class: 'hanzi', lang: 'zh-CN' }, current.hanzi),
+    const front = h('div', { id: 'front', class: 'face front' },
+      h('span', { class: 'corner left' },
+        current.retry ? Badge('neutral', 'De novo') : current.isNew ? Badge('info', 'Novo') : Badge('neutral', current.category)),
+      h('p', { class: 'hanzi-display', lang: 'zh-Hans' }, current.hanzi),
     );
-    const back = h('div', { class: 'face back', id: 'back', 'aria-hidden': 'true' });
+    const back = h('div', { id: 'back', class: 'face back', hidden: true });
 
+    const meterLabel = 'Progresso da sessão';
     app.replaceChildren(
       h('div', { class: 'session-head' },
-        h('a', { class: 'btn link', href: '#/revisar', style: 'padding:0', onclick: (e) => { e.preventDefault(); goHome(); } }, '← Sair'),
-        h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': session.total, 'aria-valuenow': done },
-          h('i', { style: `width:${(done / session.total) * 100}%` })),
-        h('span', {}, `${done}/${session.total}`),
+        Button({ variant: 'secondary', size: 'sm', onclick: goHome }, 'Sair'),
+        ProgressMeter(meterLabel, (done / session.total) * 100),
+        h('span', { class: 'session-count' }, `${done} de ${session.total}`),
       ),
-      h('div', { class: 'card-wrap' }, h('div', { class: 'card', id: 'card' }, front, back)),
+      h('div', { id: 'card', class: 'sh-card review-card' }, front, back),
       h('form', { class: 'answer-form', onsubmit: (e) => e.preventDefault() },
-        h('label', { for: 'pinyin' }, 'Pinyin', pinyin),
-        h('label', { for: 'meaning' }, 'Significado (em português)', meaning),
-        h('p', { class: 'hint', id: 'hint' }, 'Tons valem: use acentos (nǐ) ou números (ni3). ', h('kbd', {}, 'Enter'), ' para virar o cartão.'),
+        h('div', {}, h('label', { class: 'field-label', for: 'pinyin' }, h('span', {}, 'Pinyin'), h('span', { id: 'pinyin-status' })), pinyin),
+        h('div', {}, h('label', { class: 'field-label', for: 'meaning' }, h('span', {}, 'Significado em português'), h('span', { id: 'meaning-status' })), meaning),
+        h('p', { class: 'hint', id: 'hint' }, 'Os tons contam: use acentos (nǐ) ou números (ni3). Aperte ', h('kbd', {}, 'Enter'), ' para virar o cartão.'),
       ),
       h('p', { class: 'feedback', id: 'feedback', 'aria-live': 'polite' }),
       h('div', { class: 'after', id: 'after' }),
@@ -244,50 +334,50 @@ function runSession(cards) {
     const { answer } = result;
     const back = document.getElementById('back');
     back.replaceChildren(
-      h('span', { class: `verdict ${result.correct ? 'ok' : 'bad'}`, id: 'verdict' }, result.correct ? 'Acertou' : 'Errou'),
-      h('p', { class: 'hanzi small', lang: 'zh-CN' }, answer.hanzi),
-      h('p', { class: 'ans-pinyin' }, answer.pinyin.replace('/', '  ·  ')),
-      h('p', { class: 'ans-meaning' }, answer.meanings.join(' · ')),
+      h('span', { class: 'corner right', id: 'verdict' }, verdictBadge(result.correct)),
+      h('p', { class: 'hanzi-display', lang: 'zh-Hans' }, answer.hanzi),
+      h('p', { class: 'answer-pinyin' }, answer.pinyin.replace('/', '  ·  '), ToneChip(toneOf(answer.pinyin))),
+      h('p', { class: 'answer-meaning' }, answer.meanings.join(' · ')),
     );
-    back.removeAttribute('aria-hidden');
-    document.getElementById('front').setAttribute('aria-hidden', 'true');
+    // Troca de face sem animação (o design system não usa movimento decorativo).
+    document.getElementById('front').hidden = true;
+    back.hidden = false;
+    document.getElementById('card').classList.add('flipped');
 
-    const mark = (input, status) => {
+    const mark = (input, statusEl, status) => {
       input.disabled = true;
-      input.classList.add(status === 'correct' ? 'ok' : status === 'tone' || status === 'typo' ? 'warn' : 'bad');
+      const kind = status === 'correct' ? 'ok' : status === 'tone' || status === 'typo' ? 'warn' : 'bad';
+      input.classList.add(`is-${kind}`);
+      const label = { correct: 'Certo', tone: 'Tom errado', typo: 'Grafia', wrong: 'Errado', empty: 'Em branco' }[status];
+      statusEl.replaceChildren(Badge({ ok: 'success', warn: 'warning', bad: 'danger' }[kind], label));
     };
-    mark(pinyin, result.pinyin);
-    mark(meaning, result.meaning);
+    mark(pinyin, document.getElementById('pinyin-status'), result.pinyin);
+    mark(meaning, document.getElementById('meaning-status'), result.meaning);
 
     const feedback = document.getElementById('feedback');
-    if (result.pinyin === 'tone') {
-      feedback.textContent = 'Quase! A sílaba está certa, mas o tom não.';
-      feedback.className = 'feedback warn';
-    } else if (result.correct && result.meaning === 'typo') {
-      feedback.textContent = 'Certo — só cuidado com a grafia.';
-      feedback.className = 'feedback warn';
-    } else if (result.correct) {
-      feedback.textContent = 'Perfeito!';
-      feedback.className = 'feedback';
-    } else {
-      feedback.textContent = result.pinyin === 'empty' && result.meaning === 'empty' ? 'Sem problema, agora você viu a resposta.' : 'Compare com a resposta no cartão.';
-      feedback.className = 'feedback';
-    }
+    const say = (kind, text) => {
+      feedback.className = `feedback ${kind}`;
+      feedback.replaceChildren(h('span', { 'aria-hidden': 'true' }, BADGE_GLYPH[{ ok: 'success', warn: 'warning', bad: 'danger' }[kind]]), text);
+    };
+    if (result.pinyin === 'tone') say('warn', 'Quase: a sílaba está certa, mas o tom não.');
+    else if (result.correct && result.meaning === 'typo') say('warn', 'Certo. Só confira a grafia.');
+    else if (result.correct) say('ok', 'Resposta certa.');
+    else say('bad', result.pinyin === 'empty' && result.meaning === 'empty' ? 'Sem resposta. Agora você viu o cartão: repita na próxima.' : 'Compare com a resposta no cartão.');
     document.getElementById('hint').hidden = true;
 
-    const overrideBtn = h('button', { class: 'btn link', type: 'button', onclick: () => override(overrideBtn) },
-      result.correct ? 'Na verdade, errei' : 'Na verdade, acertei');
+    const overrideBtn = Button({ variant: 'secondary', size: 'sm', onclick: () => override(overrideBtn) },
+      result.correct ? 'Marcar como erro' : 'Marcar como acerto');
     document.getElementById('after').replaceChildren(
       overrideBtn,
-      h('button', { class: 'btn primary', type: 'button', onclick: next },
-        session.queue.length > 1 ? 'Próximo ' : 'Concluir ', h('kbd', {}, 'Enter')),
+      Button({ onclick: next }, h('span', { id: 'next-label' }, nextLabel()), h('kbd', {}, 'Enter')),
     );
 
     document.activeElement?.blur();
-    document.getElementById('card').classList.add('flipped');
     revealedAt = Date.now();
     phase = 'revealed';
   }
+
+  const verdictBadge = (correct) => (correct ? Badge('success', 'Acertou') : Badge('danger', 'Errou'));
 
   async function override(button) {
     if (phase !== 'revealed' || !lastResult) return;
@@ -309,12 +399,10 @@ function runSession(cards) {
     } else if (!hasRetry && !current.retry) {
       session.queue.push({ ...current, retry: true, isNew: false });
     }
-    const verdict = document.getElementById('verdict');
-    verdict.textContent = correct ? 'Acertou' : 'Errou';
-    verdict.className = `verdict ${correct ? 'ok' : 'bad'}`;
-    button.textContent = correct ? 'Na verdade, errei' : 'Na verdade, acertei';
+    document.getElementById('verdict').replaceChildren(verdictBadge(correct));
+    button.textContent = correct ? 'Marcar como erro' : 'Marcar como acerto';
     button.disabled = false;
-    document.querySelector('#after .primary').firstChild.textContent = session.queue.length > 1 ? 'Próximo ' : 'Concluir ';
+    document.getElementById('next-label').textContent = nextLabel();
   }
 
   function next() {
@@ -338,13 +426,16 @@ function runSession(cards) {
     document.addEventListener('keydown', onKey2);
     cleanup = () => document.removeEventListener('keydown', onKey2);
     app.replaceChildren(
-      h('section', { class: 'panel center' },
-        h('h1', {}, pct >= 80 ? 'Muito bem! 🎉' : pct >= 50 ? 'Bom trabalho!' : 'Continue praticando!'),
-        h('p', { class: 'lead' }, `Você acertou ${hits} de ${plural(total, 'cartão', 'cartões')} de primeira.`),
-        h('div', { class: 'stats' }, stat(`${pct}%`, 'de acerto'), stat(hits, 'certos'), stat(total - hits, 'para rever')),
-        h('div', { class: 'row' },
-          h('button', { class: 'btn primary', type: 'button', onclick: goHome }, 'Voltar ', h('kbd', {}, 'Enter')),
-          h('a', { class: 'btn', href: '#/caracteres' }, 'Meus caracteres')),
+      h('section', { class: 'stack' },
+        h('div', {},
+          h('h1', { class: 'page-title' }, 'Sessão concluída'),
+          h('p', { class: 'lead' }, pct >= 80
+            ? `Boa revisão: ${hits} de ${plural(total, 'cartão', 'cartões')} de primeira.`
+            : `Você acertou ${hits} de ${plural(total, 'cartão', 'cartões')} de primeira. Repita amanhã para fixar.`)),
+        h('div', { class: 'stats' }, StatCard('Acerto', `${pct}%`), StatCard('Certos', hits), StatCard('Para rever', total - hits)),
+        h('div', { class: 'actions-row' },
+          Button({ onclick: goHome }, 'Voltar ao início', h('kbd', {}, 'Enter')),
+          Button({ variant: 'secondary', href: '#/caracteres' }, 'Meus caracteres')),
       ),
     );
   }
@@ -358,25 +449,26 @@ async function renderLibrary() {
   const [characters, categories] = await Promise.all([api('/characters'), api('/categories')]);
   const openCategories = new Set([categories[0]?.name]);
   const state = { search: '', filter: 'all' };
-  const tiles = new Map(); // id -> { el, char }
+  const tiles = new Map(); // id -> botão
 
-  const summary = h('p', { class: 'summary' });
+  const meterSlot = h('div', {});
   const search = h('input', {
-    class: 'input', type: 'search', placeholder: 'Buscar por hanzi, pinyin ou significado…', 'aria-label': 'Buscar',
+    class: 'input', type: 'search', placeholder: 'Buscar por hanzi, pinyin ou significado', 'aria-label': 'Buscar',
     autocomplete: 'off', spellcheck: 'false',
     oninput: (e) => { state.search = e.target.value; renderList(); },
   });
-  const filter = h('select', { 'aria-label': 'Filtrar', onchange: (e) => { state.filter = e.target.value; renderList(); } },
-    h('option', { value: 'all' }, 'Todos'),
-    h('option', { value: 'learned' }, 'Já estudados'),
-    h('option', { value: 'pending' }, 'Ainda não estudados'),
+  const filter = Tabs(
+    [['all', 'Todos'], ['learned', 'Estudados'], ['pending', 'Pendentes']],
+    state.filter,
+    (id) => { state.filter = id; renderList(); },
   );
   const list = h('div', {});
   app.replaceChildren(
-    h('h1', { style: 'margin-top:8px' }, 'Meus caracteres'),
-    h('p', { class: 'lead' }, 'Marque o que você já viu em aula. Só esses caracteres aparecem na revisão.'),
+    h('div', {},
+      h('h1', { class: 'page-title' }, 'Meus caracteres'),
+      h('p', { class: 'lead' }, 'Marque o que você já viu em aula. Só esses caracteres entram na revisão.')),
+    h('div', { class: 'section sh-card' }, meterSlot),
     h('div', { class: 'toolbar' }, search, filter),
-    summary,
     list,
   );
 
@@ -390,11 +482,11 @@ async function renderLibrary() {
 
   function updateCounts() {
     const learned = characters.filter((c) => c.learned).length;
-    summary.textContent = `${learned} de ${characters.length} caracteres marcados como estudados.`;
+    meterSlot.replaceChildren(ProgressMeter(`Caracteres estudados (${learned} de ${characters.length})`, (learned / characters.length) * 100));
     for (const cat of categories) {
       const mine = characters.filter((c) => c.category === cat.name);
       const el = list.querySelector(`[data-cat="${CSS.escape(cat.name)}"] .count`);
-      if (el) el.textContent = `${mine.filter((c) => c.learned).length}/${mine.length}`;
+      if (el) el.textContent = `${mine.filter((c) => c.learned).length} de ${mine.length}`;
     }
   }
 
@@ -430,20 +522,20 @@ async function renderLibrary() {
           title: `${c.pinyin} — ${c.meanings.join('; ')}`,
           onclick: () => setLearned([c], !c.learned),
         },
-          h('span', { class: 'z', lang: 'zh-CN' }, c.hanzi),
+          h('span', { class: 'z', lang: 'zh-Hans' }, c.hanzi),
           h('span', { class: 'p' }, c.pinyin.split('/')[0]),
           h('span', { class: 'm' }, c.meanings[0]),
         );
         tiles.set(c.id, tile);
         return tile;
       }));
-      const details = h('details', { class: 'category', dataset: { cat: cat.name } },
+      const details = h('details', { class: 'sh-card category', dataset: { cat: cat.name } },
         h('summary', {},
-          h('h2', {}, cat.name),
+          h('h2', { class: 'heading' }, cat.name),
           h('span', { class: 'count' }),
-          h('span', { class: 'actions', onclick: (e) => e.preventDefault() },
-            h('button', { class: 'btn small', type: 'button', onclick: () => setLearned(visible, true) }, 'Marcar todos'),
-            h('button', { class: 'btn small', type: 'button', onclick: () => setLearned(visible, false) }, 'Desmarcar todos'),
+          h('span', { class: 'cat-actions', onclick: (e) => e.preventDefault() },
+            Button({ variant: 'secondary', size: 'sm', onclick: () => setLearned(visible, true) }, 'Marcar todos'),
+            Button({ variant: 'secondary', size: 'sm', onclick: () => setLearned(visible, false) }, 'Desmarcar todos'),
           ),
         ),
         grid,
