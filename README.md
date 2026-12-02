@@ -61,6 +61,7 @@ src/checker.js        correção de pīnyīn e significado
 src/srs.js            agendamento da repetição espaçada
 src/db.js             schema SQLite e carga dos caracteres
 public/               frontend (HTML/CSS/JS puro, sem build)
+public/logo.svg       símbolo do shuō (balão de fala), vetorizado a partir da arte original; também é o favicon
 public/ds/            design system shuō (tokens.css, components.css) — não edite à mão
 test/                 testes (node:test)
 ```
