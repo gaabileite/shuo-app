@@ -1,0 +1,14 @@
+{
+  "name": "shuo-app",
+  "version": "1.0.0",
+  "description": "Flashcards para memorizar caracteres em mandarim: pinyin e significado, só com o que você já estudou.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}

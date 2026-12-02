@@ -1,0 +1,422 @@
+# hanzi|pinyin (alternativas separadas por /)|significados em português (separados por ;)|categoria
+# A ordem das categorias é a ordem da primeira aparição neste arquivo.
+# Texto entre parênteses nos significados é só dica e é ignorado na correção.
+#
+# --- Números ---
+一|yī|um|Números
+二|èr|dois|Números
+三|sān|três|Números
+四|sì|quatro|Números
+五|wǔ|cinco|Números
+六|liù|seis|Números
+七|qī|sete|Números
+八|bā|oito|Números
+九|jiǔ|nove|Números
+十|shí|dez|Números
+百|bǎi|cem|Números
+千|qiān|mil|Números
+万|wàn|dez mil|Números
+零|líng|zero|Números
+两|liǎng|dois (quantidade); par|Números
+半|bàn|metade; meio|Números
+几|jǐ|quantos; quantas; alguns|Números
+第|dì|prefixo de números ordinais|Números
+# --- Pronomes e pessoas ---
+我|wǒ|eu; me; meu|Pronomes e pessoas
+你|nǐ|você; tu|Pronomes e pessoas
+您|nín|o senhor; a senhora|Pronomes e pessoas
+他|tā|ele|Pronomes e pessoas
+她|tā|ela|Pronomes e pessoas
+它|tā|isso; ele (coisa ou animal)|Pronomes e pessoas
+们|men|plural de pessoas|Pronomes e pessoas
+这|zhè|este; esta; isto|Pronomes e pessoas
+那|nà|aquele; aquela; aquilo|Pronomes e pessoas
+哪|nǎ|qual; onde|Pronomes e pessoas
+谁|shéi/shuí|quem|Pronomes e pessoas
+什|shén|o quê (em 什么)|Pronomes e pessoas
+么|me|o quê (em 什么)|Pronomes e pessoas
+自|zì|si mesmo; próprio|Pronomes e pessoas
+每|měi|cada; todo|Pronomes e pessoas
+人|rén|pessoa; gente|Pronomes e pessoas
+# --- Família e escola ---
+爸|bà|pai; papai|Família e pessoas próximas
+妈|mā|mãe; mamãe|Família e pessoas próximas
+哥|gē|irmão mais velho|Família e pessoas próximas
+姐|jiě|irmã mais velha|Família e pessoas próximas
+弟|dì|irmão mais novo|Família e pessoas próximas
+妹|mèi|irmã mais nova|Família e pessoas próximas
+儿|ér|filho; criança|Família e pessoas próximas
+子|zǐ|filho; criança; sufixo de substantivos|Família e pessoas próximas
+女|nǚ|mulher; feminino; filha|Família e pessoas próximas
+男|nán|homem; masculino|Família e pessoas próximas
+孩|hái|criança|Família e pessoas próximas
+朋|péng|amigo (em 朋友)|Família e pessoas próximas
+友|yǒu|amigo|Família e pessoas próximas
+老|lǎo|velho; idoso|Família e pessoas próximas
+师|shī|mestre; professor|Família e pessoas próximas
+生|shēng|nascer; vida; aluno|Família e pessoas próximas
+学|xué|estudar; aprender|Família e pessoas próximas
+同|tóng|mesmo; igual; junto|Família e pessoas próximas
+家|jiā|casa; família; lar|Família e pessoas próximas
+医|yī|médico; medicina|Família e pessoas próximas
+先|xiān|primeiro; antes|Família e pessoas próximas
+名|míng|nome|Família e pessoas próximas
+姓|xìng|sobrenome|Família e pessoas próximas
+# --- Tempo ---
+年|nián|ano|Tempo
+月|yuè|lua; mês|Tempo
+日|rì|sol; dia|Tempo
+天|tiān|céu; dia|Tempo
+时|shí|tempo; hora|Tempo
+分|fēn|minuto; dividir|Tempo
+钟|zhōng|relógio; sino|Tempo
+点|diǎn|ponto; hora (em ponto)|Tempo
+今|jīn|hoje; agora|Tempo
+明|míng|claro; amanhã|Tempo
+昨|zuó|ontem|Tempo
+早|zǎo|cedo; manhã|Tempo
+晚|wǎn|noite; tarde (do dia); atrasado|Tempo
+午|wǔ|meio-dia|Tempo
+上|shàng|em cima; subir; anterior|Tempo
+下|xià|embaixo; descer; seguinte|Tempo
+前|qián|frente; antes|Tempo
+后|hòu|atrás; depois|Tempo
+现|xiàn|atual; agora|Tempo
+在|zài|estar em; em|Tempo
+候|hòu|momento (em 时候)|Tempo
+星|xīng|estrela|Tempo
+期|qī|período; prazo|Tempo
+岁|suì|anos de idade|Tempo
+常|cháng|frequente; sempre; comum|Tempo
+已|yǐ|já|Tempo
+经|jīng|passar por; experimentar|Tempo
+再|zài|de novo; novamente; outra vez|Tempo
+刚|gāng|há pouco; acabou de|Tempo
+才|cái|só então; apenas; talento|Tempo
+号|hào|número; dia do mês|Tempo
+# --- Natureza e animais ---
+水|shuǐ|água|Natureza e animais
+火|huǒ|fogo|Natureza e animais
+山|shān|montanha|Natureza e animais
+木|mù|madeira; árvore|Natureza e animais
+土|tǔ|terra; solo|Natureza e animais
+石|shí|pedra|Natureza e animais
+田|tián|campo; arrozal|Natureza e animais
+林|lín|bosque; floresta|Natureza e animais
+雨|yǔ|chuva|Natureza e animais
+雪|xuě|neve|Natureza e animais
+风|fēng|vento|Natureza e animais
+云|yún|nuvem|Natureza e animais
+花|huā|flor; gastar|Natureza e animais
+草|cǎo|grama; capim|Natureza e animais
+树|shù|árvore|Natureza e animais
+海|hǎi|mar|Natureza e animais
+河|hé|rio|Natureza e animais
+气|qì|ar; gás; energia|Natureza e animais
+光|guāng|luz; brilho|Natureza e animais
+电|diàn|eletricidade; elétrico|Natureza e animais
+热|rè|quente; calor|Natureza e animais
+冷|lěng|frio|Natureza e animais
+鸟|niǎo|pássaro; ave|Natureza e animais
+鱼|yú|peixe|Natureza e animais
+马|mǎ|cavalo|Natureza e animais
+牛|niú|boi; vaca|Natureza e animais
+羊|yáng|ovelha; cabra|Natureza e animais
+狗|gǒu|cachorro; cão|Natureza e animais
+猫|māo|gato|Natureza e animais
+鸡|jī|galinha; frango|Natureza e animais
+虫|chóng|inseto; bicho|Natureza e animais
+# --- Verbos ---
+是|shì|ser; é|Verbos
+有|yǒu|ter; haver; existir|Verbos
+没|méi|não ter; não haver|Verbos
+不|bù|não|Verbos
+来|lái|vir|Verbos
+去|qù|ir|Verbos
+吃|chī|comer|Verbos
+喝|hē|beber|Verbos
+看|kàn|ver; olhar; ler|Verbos
+见|jiàn|ver; encontrar|Verbos
+听|tīng|ouvir; escutar|Verbos
+说|shuō|falar; dizer|Verbos
+读|dú|ler|Verbos
+写|xiě|escrever|Verbos
+做|zuò|fazer|Verbos
+买|mǎi|comprar|Verbos
+卖|mài|vender|Verbos
+坐|zuò|sentar|Verbos
+走|zǒu|andar; caminhar; ir embora|Verbos
+跑|pǎo|correr|Verbos
+开|kāi|abrir; ligar; dirigir|Verbos
+关|guān|fechar; desligar|Verbos
+住|zhù|morar; viver|Verbos
+睡|shuì|dormir|Verbos
+觉|jiào/jué|sono (em 睡觉); sentir|Verbos
+想|xiǎng|pensar; querer; sentir saudade|Verbos
+爱|ài|amar|Verbos
+喜|xǐ|gostar (em 喜欢)|Verbos
+欢|huān|alegre (em 喜欢)|Verbos
+叫|jiào|chamar; chamar-se|Verbos
+问|wèn|perguntar|Verbos
+答|dá|responder|Verbos
+知|zhī|saber (em 知道)|Verbos
+道|dào|caminho; dizer; princípio|Verbos
+会|huì|saber (habilidade); poder; reunião|Verbos
+能|néng|conseguir; poder|Verbos
+要|yào|querer; precisar|Verbos
+给|gěi|dar; para|Verbos
+找|zhǎo|procurar; encontrar|Verbos
+用|yòng|usar|Verbos
+打|dǎ|bater; jogar|Verbos
+玩|wán|brincar; divertir-se|Verbos
+送|sòng|enviar; presentear; acompanhar|Verbos
+洗|xǐ|lavar|Verbos
+穿|chuān|vestir; usar (roupa)|Verbos
+笑|xiào|sorrir; rir|Verbos
+哭|kū|chorar|Verbos
+唱|chàng|cantar|Verbos
+跳|tiào|pular; dançar|Verbos
+游|yóu|nadar; passear|Verbos
+泳|yǒng|nadar (em 游泳)|Verbos
+站|zhàn|ficar em pé; estação|Verbos
+进|jìn|entrar|Verbos
+出|chū|sair|Verbos
+回|huí|voltar|Verbos
+到|dào|chegar; até|Verbos
+帮|bāng|ajudar|Verbos
+请|qǐng|por favor; convidar|Verbos
+谢|xiè|agradecer|Verbos
+让|ràng|deixar; permitir; mandar|Verbos
+对|duì|certo; correto; para|Verbos
+过|guò|passar; atravessar|Verbos
+带|dài|trazer; levar|Verbos
+拿|ná|pegar; segurar|Verbos
+放|fàng|colocar; soltar|Verbos
+等|děng|esperar|Verbos
+懂|dǒng|entender|Verbos
+记|jì|lembrar; anotar|Verbos
+忘|wàng|esquecer|Verbos
+教|jiāo/jiào|ensinar|Verbos
+病|bìng|doente; doença|Verbos
+死|sǐ|morrer; morte|Verbos
+活|huó|viver; vivo|Verbos
+起|qǐ|levantar; levantar-se|Verbos
+完|wán|terminar; acabar|Verbos
+行|xíng/háng|andar; está bem; ser possível; fileira|Verbos
+得|de/dé/děi|partícula de complemento; obter; ter de|Verbos
+# --- Adjetivos e cores ---
+大|dà|grande|Adjetivos e cores
+小|xiǎo|pequeno|Adjetivos e cores
+多|duō|muito; muitos|Adjetivos e cores
+少|shǎo|pouco; poucos|Adjetivos e cores
+好|hǎo/hào|bom; bem; gostar de|Adjetivos e cores
+坏|huài|ruim; mau; estragado|Adjetivos e cores
+新|xīn|novo|Adjetivos e cores
+旧|jiù|velho (coisas); antigo|Adjetivos e cores
+高|gāo|alto|Adjetivos e cores
+低|dī|baixo (altura)|Adjetivos e cores
+长|cháng/zhǎng|longo; crescer; chefe|Adjetivos e cores
+短|duǎn|curto|Adjetivos e cores
+快|kuài|rápido; logo|Adjetivos e cores
+慢|màn|devagar; lento|Adjetivos e cores
+远|yuǎn|longe|Adjetivos e cores
+近|jìn|perto|Adjetivos e cores
+重|zhòng/chóng|pesado; importante; repetir|Adjetivos e cores
+轻|qīng|leve; suave|Adjetivos e cores
+难|nán|difícil|Adjetivos e cores
+容|róng|conter; aparência (em 容易)|Adjetivos e cores
+易|yì|fácil|Adjetivos e cores
+忙|máng|ocupado|Adjetivos e cores
+累|lèi|cansado|Adjetivos e cores
+饿|è|com fome|Adjetivos e cores
+渴|kě|com sede|Adjetivos e cores
+贵|guì|caro; nobre|Adjetivos e cores
+便|pián|barato (em 便宜)|Adjetivos e cores
+宜|yí|adequado; barato (em 便宜)|Adjetivos e cores
+漂|piào|bonito (em 漂亮)|Adjetivos e cores
+亮|liàng|claro; brilhante|Adjetivos e cores
+美|měi|bonito; belo; América|Adjetivos e cores
+真|zhēn|verdadeiro; realmente|Adjetivos e cores
+兴|xìng|alegre (em 高兴)|Adjetivos e cores
+乐|lè/yuè|feliz; alegre; música|Adjetivos e cores
+干|gān/gàn|seco; fazer|Adjetivos e cores
+净|jìng|limpo|Adjetivos e cores
+胖|pàng|gordo|Adjetivos e cores
+瘦|shòu|magro|Adjetivos e cores
+白|bái|branco|Adjetivos e cores
+黑|hēi|preto|Adjetivos e cores
+红|hóng|vermelho|Adjetivos e cores
+黄|huáng|amarelo|Adjetivos e cores
+蓝|lán|azul|Adjetivos e cores
+绿|lǜ|verde|Adjetivos e cores
+# --- Lugares e direções ---
+中|zhōng|meio; centro; dentro|Lugares e direções
+国|guó|país|Lugares e direções
+北|běi|norte|Lugares e direções
+京|jīng|capital|Lugares e direções
+东|dōng|leste|Lugares e direções
+西|xī|oeste|Lugares e direções
+南|nán|sul|Lugares e direções
+左|zuǒ|esquerda|Lugares e direções
+右|yòu|direita|Lugares e direções
+里|lǐ|dentro; interior|Lugares e direções
+外|wài|fora; exterior|Lugares e direções
+内|nèi|dentro; interno|Lugares e direções
+边|biān|lado; margem|Lugares e direções
+面|miàn|rosto; lado; macarrão; farinha|Lugares e direções
+旁|páng|lado; ao lado|Lugares e direções
+间|jiān|entre; espaço; cômodo|Lugares e direções
+门|mén|porta; portão|Lugares e direções
+路|lù|estrada; caminho; rua|Lugares e direções
+街|jiē|rua|Lugares e direções
+车|chē|carro; veículo|Lugares e direções
+店|diàn|loja|Lugares e direções
+院|yuàn|pátio; instituição|Lugares e direções
+校|xiào|escola|Lugares e direções
+馆|guǎn|local público; estabelecimento|Lugares e direções
+场|chǎng|local; campo; praça|Lugares e direções
+城|chéng|cidade; muralha|Lugares e direções
+市|shì|cidade; mercado|Lugares e direções
+地|dì|terra; chão; lugar|Lugares e direções
+方|fāng|lugar; direção; quadrado|Lugares e direções
+楼|lóu|prédio; andar|Lugares e direções
+房|fáng|casa; quarto|Lugares e direções
+机|jī|máquina; avião|Lugares e direções
+飞|fēi|voar|Lugares e direções
+# --- Comida e bebida ---
+饭|fàn|arroz cozido; refeição|Comida e bebida
+米|mǐ|arroz (cru); metro|Comida e bebida
+菜|cài|verdura; prato; comida|Comida e bebida
+肉|ròu|carne|Comida e bebida
+蛋|dàn|ovo|Comida e bebida
+茶|chá|chá|Comida e bebida
+酒|jiǔ|bebida alcoólica; vinho|Comida e bebida
+果|guǒ|fruta; resultado|Comida e bebida
+苹|píng|maçã (em 苹果)|Comida e bebida
+瓜|guā|melão; melancia|Comida e bebida
+奶|nǎi|leite; avó|Comida e bebida
+汤|tāng|sopa; caldo|Comida e bebida
+糖|táng|açúcar; doce|Comida e bebida
+盐|yán|sal|Comida e bebida
+饺|jiǎo|bolinho (em 饺子)|Comida e bebida
+杯|bēi|copo; xícara|Comida e bebida
+碗|wǎn|tigela|Comida e bebida
+筷|kuài|hashi (em 筷子)|Comida e bebida
+餐|cān|refeição|Comida e bebida
+饮|yǐn|beber; bebida|Comida e bebida
+咖|kā|café (em 咖啡)|Comida e bebida
+啡|fēi|café (em 咖啡)|Comida e bebida
+# --- Escola e trabalho ---
+书|shū|livro; escrever|Escola e trabalho
+字|zì|caractere; letra|Escola e trabalho
+文|wén|escrita; língua escrita; cultura|Escola e trabalho
+语|yǔ|língua; idioma|Escola e trabalho
+汉|hàn|chinês (etnia han)|Escola e trabalho
+英|yīng|inglês; Inglaterra|Escola e trabalho
+法|fǎ|lei; método; França|Escola e trabalho
+德|dé|virtude; Alemanha|Escola e trabalho
+课|kè|aula; lição|Escola e trabalho
+班|bān|turma; classe|Escola e trabalho
+考|kǎo|prova; fazer prova|Escola e trabalho
+试|shì|testar; tentar|Escola e trabalho
+题|tí|questão; tema|Escola e trabalho
+本|běn|caderno; livro; raiz|Escola e trabalho
+笔|bǐ|caneta; pincel|Escola e trabalho
+纸|zhǐ|papel|Escola e trabalho
+画|huà|desenhar; pintura|Escola e trabalho
+歌|gē|canção; música|Escola e trabalho
+工|gōng|trabalho; operário|Escola e trabalho
+作|zuò|fazer; trabalhar|Escola e trabalho
+事|shì|assunto; coisa; negócio|Escola e trabalho
+公|gōng|público; justo (em 公司)|Escola e trabalho
+司|sī|gerenciar; empresa (em 公司)|Escola e trabalho
+钱|qián|dinheiro|Escola e trabalho
+物|wù|coisa; objeto|Escola e trabalho
+话|huà|fala; palavra; conversa|Escola e trabalho
+意|yì|sentido; significado; intenção|Escola e trabalho
+思|sī|pensar; pensamento|Escola e trabalho
+# --- Objetos e roupas ---
+衣|yī|roupa|Objetos e roupas
+服|fú|roupa; servir (em 衣服)|Objetos e roupas
+鞋|xié|sapato|Objetos e roupas
+帽|mào|chapéu; boné|Objetos e roupas
+包|bāo|bolsa; pacote; embrulhar|Objetos e roupas
+表|biǎo|relógio de pulso; tabela; mostrar|Objetos e roupas
+影|yǐng|sombra; filme|Objetos e roupas
+视|shì|ver; visão (em 电视)|Objetos e roupas
+网|wǎng|rede; internet|Objetos e roupas
+球|qiú|bola|Objetos e roupas
+票|piào|bilhete; ingresso|Objetos e roupas
+床|chuáng|cama|Objetos e roupas
+桌|zhuō|mesa|Objetos e roupas
+椅|yǐ|cadeira (em 椅子)|Objetos e roupas
+窗|chuāng|janela|Objetos e roupas
+灯|dēng|luz; lâmpada|Objetos e roupas
+药|yào|remédio; medicamento|Objetos e roupas
+# --- Corpo ---
+头|tóu|cabeça|Corpo
+脸|liǎn|rosto|Corpo
+眼|yǎn|olho|Corpo
+耳|ěr|orelha|Corpo
+口|kǒu|boca|Corpo
+鼻|bí|nariz|Corpo
+手|shǒu|mão|Corpo
+脚|jiǎo|pé|Corpo
+身|shēn|corpo|Corpo
+体|tǐ|corpo; corpo humano|Corpo
+脑|nǎo|cérebro|Corpo
+心|xīn|coração; mente|Corpo
+力|lì|força|Corpo
+# --- Classificadores e dinheiro ---
+个|gè|classificador geral|Classificadores e dinheiro
+位|wèi|classificador educado de pessoas; lugar; posição|Classificadores e dinheiro
+件|jiàn|classificador de roupas e assuntos|Classificadores e dinheiro
+条|tiáo|classificador de coisas longas|Classificadores e dinheiro
+张|zhāng|classificador de coisas planas|Classificadores e dinheiro
+双|shuāng|par; dupla|Classificadores e dinheiro
+瓶|píng|garrafa|Classificadores e dinheiro
+辆|liàng|classificador de veículos|Classificadores e dinheiro
+次|cì|vez; ocasião|Classificadores e dinheiro
+些|xiē|alguns; algumas; um pouco|Classificadores e dinheiro
+块|kuài|pedaço; yuan (fala)|Classificadores e dinheiro
+元|yuán|yuan (moeda)|Classificadores e dinheiro
+角|jiǎo|jiao (um décimo de yuan); canto; chifre|Classificadores e dinheiro
+# --- Gramática e palavras funcionais ---
+的|de|partícula de posse ou de modificação|Gramática e palavras funcionais
+了|le/liǎo|partícula de ação completada; terminar|Gramática e palavras funcionais
+着|zhe|partícula de ação em andamento|Gramática e palavras funcionais
+吗|ma|partícula de pergunta|Gramática e palavras funcionais
+呢|ne|partícula de pergunta de retorno|Gramática e palavras funcionais
+吧|ba|partícula de sugestão|Gramática e palavras funcionais
+啊|a|partícula de exclamação|Gramática e palavras funcionais
+和|hé|e; com|Gramática e palavras funcionais
+也|yě|também|Gramática e palavras funcionais
+很|hěn|muito|Gramática e palavras funcionais
+太|tài|demais; muito|Gramática e palavras funcionais
+都|dōu/dū|todos; tudo; capital|Gramática e palavras funcionais
+还|hái/huán|ainda; também; devolver|Gramática e palavras funcionais
+就|jiù|então; logo; justamente|Gramática e palavras funcionais
+又|yòu|de novo (passado); também|Gramática e palavras funcionais
+只|zhǐ/zhī|apenas; só; classificador de animais|Gramática e palavras funcionais
+但|dàn|mas; porém|Gramática e palavras funcionais
+因|yīn|causa; porque|Gramática e palavras funcionais
+为|wèi/wéi|por; para; ser|Gramática e palavras funcionais
+所|suǒ|lugar; aquilo que|Gramática e palavras funcionais
+以|yǐ|por meio de; com; para|Gramática e palavras funcionais
+如|rú|como; se|Gramática e palavras funcionais
+可|kě|poder; mas; pode|Gramática e palavras funcionais
+把|bǎ|partícula de objeto; segurar|Gramática e palavras funcionais
+被|bèi|partícula da voz passiva|Gramática e palavras funcionais
+从|cóng|de; desde|Gramática e palavras funcionais
+向|xiàng|em direção a|Gramática e palavras funcionais
+往|wǎng|em direção a; para|Gramática e palavras funcionais
+比|bǐ|comparar; mais do que|Gramática e palavras funcionais
+跟|gēn|com; seguir|Gramática e palavras funcionais
+离|lí|distar de; separar|Gramática e palavras funcionais
+或|huò|ou; talvez|Gramática e palavras funcionais
+者|zhě|aquele que; pessoa que|Gramática e palavras funcionais
+别|bié|não (proibição); outro; separar|Gramática e palavras funcionais
+最|zuì|o mais; mais (superlativo)|Gramática e palavras funcionais
+更|gèng|ainda mais|Gramática e palavras funcionais
+非|fēi|não; errado (em 非常)|Gramática e palavras funcionais
+共|gòng|total; juntos|Gramática e palavras funcionais
