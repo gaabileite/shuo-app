@@ -50,3 +50,13 @@ test('nota final: ambos precisam estar certos', () => {
   assert.equal(gradeAnswer(ch, { pinyin: 'hao2', meaning: 'bom' }).correct, false);
   assert.equal(gradeAnswer(ch, { pinyin: 'hao3', meaning: 'ruim' }).correct, false);
 });
+
+test('sem exigir tons: sílaba certa com tom errado ou ausente vale', () => {
+  const ch = { pinyin: 'nǐ', meanings: ['você'] };
+  const loose = { strictTones: false };
+  assert.equal(gradeAnswer(ch, { pinyin: 'ni2', meaning: 'você' }, loose).correct, true);
+  assert.equal(gradeAnswer(ch, { pinyin: 'ni', meaning: 'você' }, loose).correct, true);
+  assert.equal(gradeAnswer(ch, { pinyin: 'ni2', meaning: 'você' }, loose).pinyin, 'tone'); // ainda sinalizado
+  assert.equal(gradeAnswer(ch, { pinyin: 'ma3', meaning: 'você' }, loose).correct, false);
+  assert.equal(gradeAnswer(ch, { pinyin: 'ni2', meaning: 'você' }).correct, false);
+});

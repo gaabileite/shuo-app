@@ -137,13 +137,16 @@ export function gradeMeaning(expectedMeanings, given) {
   return typo ? 'typo' : 'wrong';
 }
 
-/** Nota final da carta: ambos precisam estar certos (erro de tom conta como erro). */
-export function gradeAnswer(character, { pinyin, meaning }) {
+/**
+ * Nota final da carta: ambos precisam estar certos.
+ * Com strictTones (padrão), erro de tom conta como erro; sem ele, só a sílaba importa.
+ */
+export function gradeAnswer(character, { pinyin, meaning }, { strictTones = true } = {}) {
   const pinyinStatus = gradePinyin(character.pinyin, pinyin);
   const meaningStatus = gradeMeaning(character.meanings, meaning);
   return {
     pinyin: pinyinStatus,
     meaning: meaningStatus,
-    correct: pinyinStatus === 'correct' && (meaningStatus === 'correct' || meaningStatus === 'typo'),
+    correct: (pinyinStatus === 'correct' || (!strictTones && pinyinStatus === 'tone')) && (meaningStatus === 'correct' || meaningStatus === 'typo'),
   };
 }

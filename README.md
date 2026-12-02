@@ -14,7 +14,9 @@ O app já vem com ~400 caracteres (vocabulário de nível HSK 1–2, agrupados p
 Detalhes da correção:
 
 - **Pinyin**: aceita acentos (`nǐ`) ou números (`ni3`); `v`/`u:` valem como `ü`; tom neutro pode ficar sem número.
-  Sílaba certa com tom errado é sinalizada como "quase", mas conta como erro (tom importa em mandarim).
+  Sílaba certa com tom errado é sinalizada como "quase" e, por padrão, conta como erro (tom importa em mandarim).
+  O interruptor **Diferenciar tons** da tela inicial desliga essa exigência: com ele desligado, basta a sílaba
+  (`ni`, `ni2` ou `ni3` valem para 你); o aviso de tom errado continua aparecendo. A escolha fica salva no navegador.
   Caracteres com mais de uma leitura (ex.: 好 `hǎo/hào`) aceitam qualquer uma.
 - **Significado**: ignora acentos, maiúsculas e artigos; aceita qualquer um dos significados cadastrados
   (ex.: "cão" ou "cachorro" para 狗) e tolera um erro de digitação.

@@ -80,6 +80,13 @@ test('override: o usuário corrige a nota automática', async () => {
   assert.equal(stats.correctToday, 2);
 });
 
+test('strictTones=false aceita tom errado', async () => {
+  const ni = (await api('/api/characters?q=你')).body[0];
+  const r = (await api(`/api/review/${ni.id}/answer`, { method: 'POST', body: { pinyin: 'ni2', meaning: 'você', strictTones: false } })).body;
+  assert.equal(r.pinyin, 'tone');
+  assert.equal(r.correct, true);
+});
+
 test('marcar categoria inteira e desmarcar', async () => {
   const cats = (await api('/api/categories')).body;
   const numeros = cats.find((c) => c.name === 'Números');

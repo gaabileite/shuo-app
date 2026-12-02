@@ -148,10 +148,14 @@ export function createService(db) {
     return { cards, due: due.length, learned: rows.length };
   }
 
-  function answer(id, { pinyin = '', meaning = '' } = {}, now = new Date()) {
+  function answer(id, { pinyin = '', meaning = '', strictTones = true } = {}, now = new Date()) {
     const row = requireChar(id);
     const character = toCharacter(row);
-    const grade = gradeAnswer(character, { pinyin: String(pinyin), meaning: String(meaning) });
+    const grade = gradeAnswer(
+      character,
+      { pinyin: String(pinyin), meaning: String(meaning) },
+      { strictTones: strictTones !== false },
+    );
     return transaction(() => {
       const prog = q.progress.get(id);
       const next = nextSchedule(prog.box, grade.correct, now);

@@ -45,6 +45,17 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const stripAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
+// Preferência guardada no navegador: exigir tons na correção do pinyin (padrão: sim).
+const settings = {
+  strictTones: (() => {
+    try { return localStorage.getItem('shuo.strictTones') !== '0'; } catch { return true; }
+  })(),
+};
+function setStrictTones(value) {
+  settings.strictTones = value;
+  try { localStorage.setItem('shuo.strictTones', value ? '1' : '0'); } catch { /* sem armazenamento: vale só nesta visita */ }
+}
+
 // ------------------------------------------------------- componentes do design system
 
 /** Button: variant = primary | secondary | soft; href gera um link com a mesma aparência. */
@@ -60,6 +71,16 @@ const BADGE_GLYPH = { success: '✓', warning: '!', danger: '×', info: 'i', neu
 function Badge(tone, text, className) {
   return h('span', { class: cx('sh-badge', `sh-badge--${tone}`, className) },
     h('span', { 'aria-hidden': 'true' }, BADGE_GLYPH[tone]), text);
+}
+
+/** Interruptor acessível (checkbox com role=switch). */
+function Switch(label, checked, onChange, help) {
+  const input = h('input', { type: 'checkbox', role: 'switch', id: 'strict-tones', class: 'switch-input', checked, 'aria-describedby': help && 'strict-tones-help' });
+  input.checked = checked;
+  input.addEventListener('change', () => onChange(input.checked));
+  return h('div', { class: 'switch-field' },
+    h('label', { class: 'switch', for: 'strict-tones' }, input, h('span', { class: 'switch-track', 'aria-hidden': 'true' }), h('span', { class: 'switch-label' }, label)),
+    help && h('p', { class: 'switch-help', id: 'strict-tones-help' }, help));
 }
 
 function StatCard(label, value) {
@@ -184,6 +205,14 @@ async function renderHome() {
   );
   const start = (all) => startSession({ category: categorySelect.value, limit: Number(limitSelect.value), all });
 
+  const toneHelp = (on) => (on
+    ? 'Ligado: o pinyin só conta como certo com o tom correto.'
+    : 'Desligado: vale a sílaba certa, mesmo com o tom errado ou sem tom.');
+  const toneSwitch = Switch('Diferenciar tons', settings.strictTones, (on) => {
+    setStrictTones(on);
+    toneSwitch.querySelector('.switch-help').textContent = toneHelp(on);
+  }, toneHelp(settings.strictTones));
+
   const upToDate = stats.due === 0;
   const pct = stats.total ? (stats.learned / stats.total) * 100 : 0;
 
@@ -213,6 +242,7 @@ async function renderHome() {
         h('div', { class: 'field-row' }, h('label', { for: 'category' }, 'Categoria'), categorySelect),
         h('div', { class: 'field-row' }, h('label', { for: 'limit' }, 'Cartões por sessão'), limitSelect),
       ),
+      toneSwitch,
     ),
   );
 
@@ -305,7 +335,7 @@ function runSession(cards) {
       h('form', { class: 'answer-form', onsubmit: (e) => e.preventDefault() },
         h('div', {}, h('label', { class: 'field-label', for: 'pinyin' }, h('span', {}, 'Pinyin'), h('span', { id: 'pinyin-status' })), pinyin),
         h('div', {}, h('label', { class: 'field-label', for: 'meaning' }, h('span', {}, 'Significado em português'), h('span', { id: 'meaning-status' })), meaning),
-        h('p', { class: 'hint', id: 'hint' }, 'Os tons contam: use acentos (nǐ) ou números (ni3). Aperte ', h('kbd', {}, 'Enter'), ' para virar o cartão.'),
+        h('p', { class: 'hint', id: 'hint' }, (settings.strictTones ? 'Os tons contam: use acentos (nǐ) ou números (ni3). Aperte ' : 'Os tons não contam nesta sessão; basta a sílaba, sem acento nem número. Aperte '), h('kbd', {}, 'Enter'), ' para virar o cartão.'),
       ),
       h('p', { class: 'feedback', id: 'feedback', 'aria-live': 'polite' }),
       h('div', { class: 'after', id: 'after' }),
@@ -319,7 +349,7 @@ function runSession(cards) {
     try {
       result = await api(`/review/${current.id}/answer`, {
         method: 'POST',
-        body: { pinyin: pinyin.value, meaning: meaning.value },
+        body: { pinyin: pinyin.value, meaning: meaning.value, strictTones: settings.strictTones },
       });
     } catch (err) {
       phase = 'answering';
@@ -359,7 +389,11 @@ function runSession(cards) {
       feedback.className = `feedback ${kind}`;
       feedback.replaceChildren(h('span', { 'aria-hidden': 'true' }, BADGE_GLYPH[{ ok: 'success', warn: 'warning', bad: 'danger' }[kind]]), text);
     };
-    if (result.pinyin === 'tone') say('warn', 'Quase: a sílaba está certa, mas o tom não.');
+    if (result.pinyin === 'tone') {
+      say('warn', result.correct
+        ? 'Certo, sem contar o tom. Confira o tom certo no cartão.'
+        : 'Quase: a sílaba está certa, mas o tom não.');
+    }
     else if (result.correct && result.meaning === 'typo') say('warn', 'Certo. Só confira a grafia.');
     else if (result.correct) say('ok', 'Resposta certa.');
     else say('bad', result.pinyin === 'empty' && result.meaning === 'empty' ? 'Sem resposta. Agora você viu o cartão: repita na próxima.' : 'Compare com a resposta no cartão.');
