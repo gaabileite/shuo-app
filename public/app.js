@@ -317,12 +317,12 @@ function runSession(cards) {
     });
 
     const done = session.finished.size;
-    const front = h('div', { id: 'front', class: 'face front' },
+    const front = h('div', { id: 'front', class: 'sh-card face front' },
       h('span', { class: 'corner left' },
         current.retry ? Badge('neutral', 'De novo') : current.isNew ? Badge('info', 'Novo') : Badge('neutral', current.category)),
       h('p', { class: 'hanzi-display', lang: 'zh-Hans' }, current.hanzi),
     );
-    const back = h('div', { id: 'back', class: 'face back', hidden: true });
+    const back = h('div', { id: 'back', class: 'sh-card face back', 'aria-hidden': 'true' });
 
     const meterLabel = 'Progresso da sessão';
     app.replaceChildren(
@@ -331,7 +331,7 @@ function runSession(cards) {
         ProgressMeter(meterLabel, (done / session.total) * 100),
         h('span', { class: 'session-count' }, `${done} de ${session.total}`),
       ),
-      h('div', { id: 'card', class: 'sh-card review-card' }, front, back),
+      h('div', { class: 'card-scene' }, h('div', { id: 'card', class: 'review-card' }, front, back)),
       h('form', { class: 'answer-form', onsubmit: (e) => e.preventDefault() },
         h('div', {}, h('label', { class: 'field-label', for: 'pinyin' }, h('span', {}, 'Pinyin'), h('span', { id: 'pinyin-status' })), pinyin),
         h('div', {}, h('label', { class: 'field-label', for: 'meaning' }, h('span', {}, 'Significado em português'), h('span', { id: 'meaning-status' })), meaning),
@@ -369,9 +369,9 @@ function runSession(cards) {
       h('p', { class: 'answer-pinyin' }, answer.pinyin.replace('/', '  ·  '), ToneChip(toneOf(answer.pinyin))),
       h('p', { class: 'answer-meaning' }, answer.meanings.join(' · ')),
     );
-    // Troca de face sem animação (o design system não usa movimento decorativo).
-    document.getElementById('front').hidden = true;
-    back.hidden = false;
+    // O cartão vira (animação em CSS; some com "reduzir movimento" ligado no sistema).
+    document.getElementById('front').setAttribute('aria-hidden', 'true');
+    back.removeAttribute('aria-hidden');
     document.getElementById('card').classList.add('flipped');
 
     const mark = (input, statusEl, status) => {

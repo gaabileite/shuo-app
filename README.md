@@ -70,7 +70,8 @@ Para adicionar ou corrigir caracteres, edite o arquivo e reinicie (o `npm test` 
 O frontend segue o design system shuō: tokens de cor, tipografia, espaço e raio em `public/ds/tokens.css`,
 componentes `sh-*` em `public/ds/components.css` (reimplementados em JS puro em `public/app.js`) e as regras de
 conteúdo em `public/ds/README.md`. O tema claro/escuro segue o sistema. As fontes vêm do Google Fonts (com
-fallback para as fontes do sistema se estiver offline). A troca entre frente e verso do cartão é instantânea, sem
-animação, porque o design system não usa movimento decorativo.
+fallback para as fontes do sistema se estiver offline). O cartão vira com uma animação 3D de 0,6 s, uma exceção
+consciente à regra de "sem movimento decorativo" do design system; ela é desativada quando o sistema
+operacional pede para reduzir movimento.
 
 O app é de usuário único (sem login): o progresso fica no banco local.

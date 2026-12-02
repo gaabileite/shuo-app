@@ -87,16 +87,27 @@ select { width: auto; }
 .session-head .sh-meter { gap: var(--space-1); }
 .session-count { font: var(--text-body-sm); color: var(--ink-muted); white-space: nowrap; }
 
+.card-scene { perspective: 1400px; }
 .review-card {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: grid; transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.4, .1, .2, 1);
+}
+.review-card.flipped { transform: rotateY(180deg); }
+.face {
+  grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; gap: var(--space-2); min-height: 320px; border-radius: var(--radius-xl);
   padding: var(--space-6) var(--space-5);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
-.review-card .corner { position: absolute; top: var(--space-5); }
-.review-card .corner.left { left: var(--space-5); }
-.review-card .corner.right { right: var(--space-5); }
-.review-card .hanzi-display { font: var(--text-hanzi-display); color: var(--ink); }
-.review-card .hanzi-lg { font: var(--text-hanzi-lg); color: var(--ink); }
+.face.back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .review-card { transition: none; }
+}
+.face .corner { position: absolute; top: var(--space-5); }
+.face .corner.left { left: var(--space-5); }
+.face .corner.right { right: var(--space-5); }
+.face .hanzi-display { font: var(--text-hanzi-display); color: var(--ink); }
+.face .hanzi-lg { font: var(--text-hanzi-lg); color: var(--ink); }
 .answer-pinyin { display: flex; align-items: center; justify-content: center; gap: var(--space-3); flex-wrap: wrap; font: 400 28px/36px var(--font-pinyin); color: var(--ink); }
 .answer-meaning { font: var(--text-title); color: var(--ink); max-width: 32ch; }
 
@@ -148,8 +159,8 @@ select { width: auto; }
   .page-title { font-size: 32px; line-height: 36px; }
   .hero { grid-template-columns: 1fr; }
   .hero svg { display: none; }
-  .review-card { min-height: 280px; }
-  .review-card .hanzi-display { font-size: 80px; line-height: 88px; }
+  .face { min-height: 280px; }
+  .face .hanzi-display { font-size: 80px; line-height: 88px; }
   .grid { padding: 0 var(--space-4) var(--space-4); }
   .category > summary { padding: var(--space-4); }
   .empty-panel { padding: var(--space-5); }
